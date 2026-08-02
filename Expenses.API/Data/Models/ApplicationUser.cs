@@ -4,9 +4,9 @@ namespace Expenses.API.Data.Models
 {
     public class ApplicationUser : IdentityUser
     {
-        public string FirstName { get; set; }
+        public string FirstName { get; set; } = string.Empty;
 
-        public string LastName { get; set; }
+        public string LastName { get; set; } = string.Empty;
 
         // if user is not an employee, this will be null
         public string? ManagerId { get; set; }
