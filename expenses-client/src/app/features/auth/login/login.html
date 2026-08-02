@@ -1,0 +1,51 @@
+<h1>Expenses</h1>
+
+<form [formGroup]="loginForm" (ngSubmit)="submit()">
+
+  <div>
+    <label for="email">E-mail</label>
+
+    <input
+      id="email"
+      type="email"
+      formControlName="email"
+    />
+
+    @if (
+      loginForm.controls.email.touched &&
+      loginForm.controls.email.invalid
+    ) {
+      <small>Enter a valid email address.</small>
+    }
+  </div>
+
+  <div>
+    <label for="password">Password</label>
+
+    <input
+      id="password"
+      type="password"
+      formControlName="password"
+    />
+
+    @if (
+      loginForm.controls.password.touched &&
+      loginForm.controls.password.invalid
+    ) {
+      <small>Password is required.</small>
+    }
+  </div>
+
+  <button type="submit" [disabled]="isLoading">
+    {{ isLoading ? 'Logging in...' : 'Login' }}
+  </button>
+
+  @if (errorMessage) {
+    <p>{{ errorMessage }}</p>
+  }
+
+  @if (successMessage) {
+    <p>{{ successMessage }}</p>
+  }
+
+</form>
