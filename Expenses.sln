@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37502.11 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Expenses.API", "Expenses.API\Expenses.API.csproj", "{70974853-3D5C-4E27-994D-396AFB873031}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{70974853-3D5C-4E27-994D-396AFB873031}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{70974853-3D5C-4E27-994D-396AFB873031}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{70974853-3D5C-4E27-994D-396AFB873031}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{70974853-3D5C-4E27-994D-396AFB873031}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {01617DC0-030E-48A7-B717-20D7FB65E574}
+	EndGlobalSection
+EndGlobal
