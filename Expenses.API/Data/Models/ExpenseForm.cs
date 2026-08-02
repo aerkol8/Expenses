@@ -9,7 +9,6 @@ namespace Expenses.API.Data.Models
     {
         public int Id { get; set; }
 
-
         [Required]
         [MaxLength(150)]
         public string Title { get; set; }
@@ -19,17 +18,16 @@ namespace Expenses.API.Data.Models
 
         public CurrencyType Currency { get; set; }
 
+        // who created this expense form
+        public string EmployeeId { get; set; }
+
+        public ApplicationUser? Employee { get; set; }
+
         public DateTime CreatedAt { get; set; }
 
         public DateTime? UpdatedAt { get; set; }
 
         public ExpenseFormStatus Status { get; set; }
-
-
-        // who created this expense form
-        public string EmployeeId { get; set; }
-
-        public ApplicationUser? Employee { get; set; }
 
         // who is the manager of the employee who created this expense form
         public string? ManagerId { get; set; }

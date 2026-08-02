@@ -9,9 +9,13 @@ namespace Expenses.API.Data.Models
     {
         public int Id { get; set; }
 
+        // owned by which expense form
+
         public int ExpenseFormId { get; set; }
 
         public ExpenseForm? ExpenseForm { get; set; }
+
+        // who performed this action
 
         public string ActorUserId { get; set; } = string.Empty;
 
