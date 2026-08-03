@@ -11,7 +11,7 @@ namespace Expenses.API.Data.Models
 
         [Required]
         [MaxLength(150)]
-        public string Title { get; set; }
+        public string Title { get; set; } = string.Empty;
 
         [MaxLength(1000)]
         public string? Description { get; set; }
@@ -19,7 +19,7 @@ namespace Expenses.API.Data.Models
         public CurrencyType Currency { get; set; }
 
         // who created this expense form
-        public string EmployeeId { get; set; }
+        public string EmployeeId { get; set; } = string.Empty;
 
         public ApplicationUser? Employee { get; set; }
 

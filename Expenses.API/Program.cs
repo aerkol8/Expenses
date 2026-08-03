@@ -79,6 +79,7 @@ builder.Services.AddAuthorization();
 // Our services
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<JwtTokenService>();
+builder.Services.AddScoped<ExpenseFormsService>();
 
 var app = builder.Build();
 

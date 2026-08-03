@@ -96,6 +96,24 @@ namespace Expenses.API.Data
                     throw new Exception("Manager role cannot be assigned.");
                 }
             }
+            if (user.ManagerId != manager.Id)
+            {
+                user.ManagerId = manager.Id;
+
+                var employeeUpdateResult =
+                    await userManager.UpdateAsync(user);
+
+                if (!employeeUpdateResult.Succeeded)
+                {
+                    var errors = string.Join(
+                        " | ",
+                        employeeUpdateResult.Errors.Select(error =>
+                            $"{error.Code}: {error.Description}"));
+
+                    throw new Exception(
+                        $"Employee manager cannot be assigned: {errors}");
+                }
+            }
         }
     }
 }
