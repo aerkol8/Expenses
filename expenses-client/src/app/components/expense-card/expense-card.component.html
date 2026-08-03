@@ -8,7 +8,7 @@
     <p>{{ expense.description }}</p>
   }
 
-  <p>Oluşturulma: {{ expense.createdAt | date: 'dd.MM.yyyy' }}</p>
+  <p>Created: {{ expense.createdAt | date: 'dd.MM.yyyy' }}</p>
 
   @if (expense.expenseItems.length > 0) {
     <ul>
@@ -26,10 +26,10 @@
     </ul>
 
     <p>
-      <strong>Toplam:</strong>
+      <strong>Total:</strong>
       {{ totalAmount | currency: currencyCodes[expense.currency] : 'symbol-narrow' }}
     </p>
   } @else {
-    <p>Bu forma henüz gider eklenmemiş.</p>
+    <p>No expense items have been added to this form yet.</p>
   }
 </article>

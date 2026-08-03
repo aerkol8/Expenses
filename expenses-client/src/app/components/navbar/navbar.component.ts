@@ -25,7 +25,7 @@ export class NavbarComponent implements OnInit {
       },
       error: () => {
         if (!this.currentUser) {
-          this.errorMessage = 'Kullanıcı bilgileri alınamadı.';
+          this.errorMessage = 'Unable to load user information.';
         }
       },
     });

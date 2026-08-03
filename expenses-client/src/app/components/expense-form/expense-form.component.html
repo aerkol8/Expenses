@@ -1,77 +1,213 @@
 <form [formGroup]="form" (ngSubmit)="submit()">
   <div>
-    <label for="expense-title">Başlık</label>
-    <input id="expense-title" type="text" formControlName="title" />
+    <label for="expense-title">Title</label>
 
-    @if (form.controls.title.touched && form.controls.title.invalid) {
-      <small>Başlık zorunludur ve en fazla 150 karakter olabilir.</small>
+    <input
+      id="expense-title"
+      type="text"
+      formControlName="title"
+    />
+
+    @if (
+      form.controls.title.touched &&
+      form.controls.title.invalid
+    ) {
+      <small>
+        Title is required and must be at most 150 characters.
+      </small>
     }
   </div>
 
   <div>
-    <label for="expense-description">Form açıklaması</label>
-    <textarea id="expense-description" formControlName="description" rows="3"></textarea>
+    <label for="expense-description">
+      Form Description
+    </label>
 
-    @if (form.controls.description.touched && form.controls.description.invalid) {
-      <small>Açıklama en fazla 1000 karakter olabilir.</small>
+    <textarea
+      id="expense-description"
+      formControlName="description"
+      rows="3"
+    ></textarea>
+
+    @if (
+      form.controls.description.touched &&
+      form.controls.description.invalid
+    ) {
+      <small>
+        Description must be at most 1000 characters.
+      </small>
     }
   </div>
 
   <div>
-    <label for="expense-currency">Para birimi</label>
-    <select id="expense-currency" formControlName="currency">
-      @for (currency of currencies; track currency.value) {
-        <option [ngValue]="currency.value">{{ currency.label }}</option>
+    <label for="expense-currency">
+      Currency
+    </label>
+
+    <select
+      id="expense-currency"
+      formControlName="currency"
+    >
+      @for (
+        currency of currencies;
+        track currency.value
+      ) {
+        <option [ngValue]="currency.value">
+          {{ currency.label }}
+        </option>
       }
     </select>
   </div>
 
-  <fieldset>
-    <legend>Gider kalemi</legend>
+  <div formArrayName="expenseItems">
+    @for (
+      itemGroup of expenseItems.controls;
+      track itemGroup;
+      let index = $index
+    ) {
+      <fieldset [formGroupName]="index">
+        <legend>
+          Expense Item {{ index + 1 }}
+        </legend>
 
-    <div>
-      <label for="expense-category">Kategori</label>
-      <select id="expense-category" formControlName="category">
-        @for (category of categories; track category.value) {
-          <option [ngValue]="category.value">{{ category.label }}</option>
+        <div>
+          <label [for]="'expense-category-' + index">
+            Category
+          </label>
+
+          <select
+            [id]="'expense-category-' + index"
+            formControlName="category"
+          >
+            @for (
+              category of categories;
+              track category.value
+            ) {
+              <option [ngValue]="category.value">
+                {{ category.label }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label [for]="'expense-date-' + index">
+            Expense Date
+          </label>
+
+          <input
+            [id]="'expense-date-' + index"
+            type="date"
+            [max]="maxExpenseDate"
+            formControlName="expenseDate"
+          />
+
+          @if (
+            itemGroup.controls.expenseDate.touched &&
+            itemGroup.controls.expenseDate.hasError('required')
+          ) {
+            <small>Expense date is required.</small>
+          }
+
+          @if (
+            itemGroup.controls.expenseDate.touched &&
+            itemGroup.controls.expenseDate.hasError('futureDate')
+          ) {
+            <small>
+              Expense date cannot be in the future.
+            </small>
+          }
+        </div>
+
+        <div>
+          <label [for]="'item-description-' + index">
+            Expense Description
+          </label>
+
+          <input
+            [id]="'item-description-' + index"
+            type="text"
+            formControlName="description"
+          />
+
+          @if (
+            itemGroup.controls.description.touched &&
+            itemGroup.controls.description.invalid
+          ) {
+            <small>
+              Expense description is required and must be at most
+              500 characters.
+            </small>
+          }
+        </div>
+
+        <div>
+          <label [for]="'expense-amount-' + index">
+            Amount
+          </label>
+
+          <input
+            [id]="'expense-amount-' + index"
+            type="number"
+            min="0.01"
+            max="5000"
+            step="0.01"
+            formControlName="amount"
+          />
+
+          @if (
+            itemGroup.controls.amount.touched &&
+            itemGroup.controls.amount.invalid
+          ) {
+            <small>
+              Amount must be between 0.01 and 5000.
+            </small>
+          }
+        </div>
+
+        @if (expenseItems.length > 1) {
+          <button
+            type="button"
+            [disabled]="isSubmitting"
+            (click)="removeExpenseItem(index)"
+          >
+            Remove Expense Item
+          </button>
         }
-      </select>
-    </div>
+      </fieldset>
+    }
+  </div>
 
-    <div>
-      <label for="expense-date">Gider tarihi</label>
-      <input id="expense-date" type="date" formControlName="expenseDate" />
+  <p aria-live="polite" data-testid="total-amount">
+    <strong>Total amount:</strong>
+    {{ totalAmount | number: '1.2-2' }}
+    {{ selectedCurrencyCode }}
+  </p>
 
-      @if (form.controls.expenseDate.touched && form.controls.expenseDate.invalid) {
-        <small>Gider tarihi zorunludur.</small>
-      }
-    </div>
+  @if (expenseItems.hasError('maximumTotalAmount')) {
+    <p role="alert">
+      The total amount of an expense form cannot exceed
+      {{ maximumExpenseFormTotal | number: '1.2-2' }}
+      {{ selectedCurrencyCode }}.
+    </p>
+  }
 
-    <div>
-      <label for="item-description">Gider açıklaması</label>
-      <input id="item-description" type="text" formControlName="itemDescription" />
+  <button
+    type="button"
+    [disabled]="isSubmitting"
+    (click)="addExpenseItem()"
+  >
+    Add Expense Item
+  </button>
 
-      @if (form.controls.itemDescription.touched && form.controls.itemDescription.invalid) {
-        <small>Gider açıklaması zorunludur ve en fazla 500 karakter olabilir.</small>
-      }
-    </div>
-
-    <div>
-      <label for="expense-amount">Tutar</label>
-      <input
-        id="expense-amount"
-        type="number"
-        min="0.01"
-        max="5000"
-        step="0.01"
-        formControlName="amount"
-      />
-
-      @if (form.controls.amount.touched && form.controls.amount.invalid) {
-        <small>Tutar 0,01 ile 5000 arasında olmalıdır.</small>
-      }
-    </div>
-  </fieldset>
-
-  <button type="submit">Gider formunu kaydet</button>
+  <button
+    type="submit"
+    [disabled]="isSubmitting"
+  >
+    {{
+      isSubmitting
+        ? 'Saving...'
+        : submitButtonText
+    }}
+  </button>
 </form>

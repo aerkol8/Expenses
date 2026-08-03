@@ -21,19 +21,19 @@ export class ExpenseCardComponent {
   };
 
   readonly statusLabels: Record<ExpenseFormStatus, string> = {
-    [ExpenseFormStatus.PendingApproval]: 'Onay bekliyor',
-    [ExpenseFormStatus.ChangeRequested]: 'Değişiklik istendi',
-    [ExpenseFormStatus.Approved]: 'Onaylandı',
-    [ExpenseFormStatus.Paid]: 'Ödendi',
+    [ExpenseFormStatus.PendingApproval]: 'Pending Approval',
+    [ExpenseFormStatus.ChangeRequested]: 'Changes Requested',
+    [ExpenseFormStatus.Approved]: 'Approved',
+    [ExpenseFormStatus.Paid]: 'Paid',
   };
 
   readonly categoryLabels: Record<ExpenseCategory, string> = {
-    [ExpenseCategory.Taxi]: 'Taksi',
-    [ExpenseCategory.Food]: 'Yemek',
-    [ExpenseCategory.Fuel]: 'Yakıt',
-    [ExpenseCategory.Accommodation]: 'Konaklama',
-    [ExpenseCategory.Transportation]: 'Ulaşım',
-    [ExpenseCategory.Other]: 'Diğer',
+    [ExpenseCategory.Taxi]: 'Taxi',
+    [ExpenseCategory.Food]: 'Food',
+    [ExpenseCategory.Fuel]: 'Fuel',
+    [ExpenseCategory.Accommodation]: 'Accommodation',
+    [ExpenseCategory.Transportation]: 'Transportation',
+    [ExpenseCategory.Other]: 'Other',
   };
 
   get totalAmount(): number {

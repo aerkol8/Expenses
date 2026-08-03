@@ -1,6 +1,47 @@
 <app-navbar />
 
 <main>
-  <h1>Çalışan Paneli</h1>
-  <p>Masraf taleplerinizi oluşturabilir ve mevcut taleplerinizin durumunu takip edebilirsiniz.</p>
+  <h1>Employee Panel</h1>
+
+  <p>
+    You can create a new expense form and view the results of submitted forms.
+  </p>
+
+  <button
+    type="button"
+    routerLink="/employee/submitted-expenses"
+  >
+    Submitted Expenses
+  </button>
+
+  <app-expense-form
+    [isSubmitting]="isSaving"
+    (formSubmitted)="createExpense($event)"
+  />
+
+  @if (isSaving) {
+    <p>Submitting expense form...</p>
+  }
+
+  @if (successMessage) {
+    <p role="status">
+      {{ successMessage }}
+    </p>
+  }
+
+  @if (errorMessage) {
+    <p role="alert">
+      {{ errorMessage }}
+    </p>
+  }
+
+  @if (createdExpense) {
+    <section>
+      <h2>Created Expense Form</h2>
+
+      <app-expense-card
+        [expense]="createdExpense"
+      />
+    </section>
+  }
 </main>

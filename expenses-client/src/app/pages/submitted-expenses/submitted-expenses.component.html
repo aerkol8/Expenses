@@ -1,0 +1,64 @@
+<app-navbar />
+
+<main>
+  <h1>Submitted Expenses</h1>
+
+  <button type="button" routerLink="/employee">
+    Create New Expense
+  </button>
+
+  @if (successMessage) {
+    <p role="status">{{ successMessage }}</p>
+  }
+
+  @if (errorMessage) {
+    <p role="alert">{{ errorMessage }}</p>
+  }
+
+  @if (isLoading) {
+    <p>Loading submitted expenses...</p>
+  } @else if (expenses.length === 0 && !errorMessage) {
+    <p>You have not submitted any expenses yet.</p>
+  } @else {
+    @for (expense of expenses; track expense.id) {
+      <section>
+        <app-expense-card [expense]="expense" />
+
+        @if (canEdit(expense)) {
+          @if (editingExpense?.id !== expense.id) {
+            <button
+              type="button"
+              [disabled]="isSaving"
+              (click)="startEditing(expense)"
+            >
+              Edit Expense
+            </button>
+          }
+        } @else {
+          <p>This expense can no longer be edited.</p>
+        }
+
+        @if (editingExpense?.id === expense.id) {
+          <div>
+            <h3>Edit and Resubmit Expense</h3>
+
+            <app-expense-form
+              [initialValue]="expense"
+              [isSubmitting]="isSaving"
+              submitButtonText="Resubmit Expense Form"
+              (formSubmitted)="resubmitExpense($event)"
+            />
+
+            <button
+              type="button"
+              [disabled]="isSaving"
+              (click)="cancelEditing()"
+            >
+              Cancel Editing
+            </button>
+          </div>
+        }
+      </section>
+    }
+  }
+</main>

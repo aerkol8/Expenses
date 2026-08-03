@@ -38,7 +38,7 @@ export class LoginComponent {
       },
       error: () => {
         this.isLoading = false;
-        this.errorMessage = 'E-posta veya şifre hatalı.';
+        this.errorMessage = 'Invalid email or password.';
       },
     });
   }
