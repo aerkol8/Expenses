@@ -1,0 +1,27 @@
+<nav aria-label="Ana menü">
+  <a [routerLink]="homeRoute">Expenses</a>
+
+  @if (currentUser) {
+    <span>Kullanıcı: {{ currentUser.userName }}</span>
+    <span>Roller: {{ currentUser.roles.join(', ') }}</span>
+
+    @if (hasRole(roles.employee)) {
+      <a routerLink="/employee">Çalışan</a>
+    }
+    @if (hasRole(roles.manager)) {
+      <a routerLink="/manager">Yönetici</a>
+    }
+    @if (hasRole(roles.accountant)) {
+      <a routerLink="/accountant">Muhasebe</a>
+    }
+    @if (hasRole(roles.admin)) {
+      <a routerLink="/admin">Admin</a>
+    }
+  }
+
+  <button type="button" (click)="logout()">Çıkış yap</button>
+</nav>
+
+@if (errorMessage) {
+  <p role="alert">{{ errorMessage }}</p>
+}

@@ -1,29 +1,24 @@
 import { Component, inject } from '@angular/core';
-import {
-  FormBuilder,
-  ReactiveFormsModule,
-  Validators
-} from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Auth } from '../../../core/services/auth';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
   imports: [ReactiveFormsModule],
-  templateUrl: './login.html',
-  styleUrl: './login.css'
+  templateUrl: './login.component.html',
 })
-export class Login {
+export class LoginComponent {
   private readonly formBuilder = inject(FormBuilder);
-  private readonly authService = inject(Auth);
+  private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+
   errorMessage = '';
-  successMessage = '';
   isLoading = false;
 
   loginForm = this.formBuilder.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
-    password: ['', Validators.required]
+    password: ['', Validators.required],
   });
 
   submit(): void {
@@ -33,22 +28,18 @@ export class Login {
     }
 
     this.errorMessage = '';
-    this.successMessage = '';
     this.isLoading = true;
-
-    const { email, password } =
-      this.loginForm.getRawValue();
+    const { email, password } = this.loginForm.getRawValue();
 
     this.authService.login(email, password).subscribe({
-      next: () => {
+      next: (response) => {
         this.isLoading = false;
-        this.router.navigate(['/dashboard']);
+        void this.router.navigateByUrl(this.authService.getHomeRoute(response));
       },
       error: () => {
         this.isLoading = false;
-        this.errorMessage =
-          'E-posta veya şifre hatalı.';
-      }
+        this.errorMessage = 'E-posta veya şifre hatalı.';
+      },
     });
   }
 }

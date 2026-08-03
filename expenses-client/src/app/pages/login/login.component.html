@@ -1,0 +1,29 @@
+<h1>Expenses</h1>
+
+<form [formGroup]="loginForm" (ngSubmit)="submit()">
+  <div>
+    <label for="email">E-mail</label>
+    <input id="email" type="email" formControlName="email" />
+
+    @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
+      <small>Geçerli bir e-posta adresi girin.</small>
+    }
+  </div>
+
+  <div>
+    <label for="password">Şifre</label>
+    <input id="password" type="password" formControlName="password" />
+
+    @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+      <small>Şifre zorunludur.</small>
+    }
+  </div>
+
+  <button type="submit" [disabled]="isLoading">
+    {{ isLoading ? 'Giriş yapılıyor...' : 'Giriş yap' }}
+  </button>
+
+  @if (errorMessage) {
+    <p role="alert">{{ errorMessage }}</p>
+  }
+</form>

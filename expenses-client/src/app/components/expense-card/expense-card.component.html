@@ -1,0 +1,35 @@
+<article>
+  <header>
+    <h2>{{ expense.title }}</h2>
+    <p>{{ statusLabels[expense.status] }}</p>
+  </header>
+
+  @if (expense.description) {
+    <p>{{ expense.description }}</p>
+  }
+
+  <p>Oluşturulma: {{ expense.createdAt | date: 'dd.MM.yyyy' }}</p>
+
+  @if (expense.expenseItems.length > 0) {
+    <ul>
+      @for (item of expense.expenseItems; track item.id) {
+        <li>
+          <strong>{{ categoryLabels[item.category] }}</strong>
+          <span> — {{ item.description }}</span>
+          <span>
+            —
+            {{ item.amount | currency: currencyCodes[expense.currency] : 'symbol-narrow' }}
+          </span>
+          <small> ({{ item.expenseDate | date: 'dd.MM.yyyy' }})</small>
+        </li>
+      }
+    </ul>
+
+    <p>
+      <strong>Toplam:</strong>
+      {{ totalAmount | currency: currencyCodes[expense.currency] : 'symbol-narrow' }}
+    </p>
+  } @else {
+    <p>Bu forma henüz gider eklenmemiş.</p>
+  }
+</article>

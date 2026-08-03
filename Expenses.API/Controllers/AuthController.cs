@@ -29,7 +29,7 @@ namespace Expenses.API.Controllers
             {
                 return Unauthorized(new
                 {
-                    message = "E-posta veya şifre hatalı."
+                    message = "E-mail or password is incorrect."
                 });
             }
 

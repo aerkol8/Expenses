@@ -1,0 +1,77 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <div>
+    <label for="expense-title">Başlık</label>
+    <input id="expense-title" type="text" formControlName="title" />
+
+    @if (form.controls.title.touched && form.controls.title.invalid) {
+      <small>Başlık zorunludur ve en fazla 150 karakter olabilir.</small>
+    }
+  </div>
+
+  <div>
+    <label for="expense-description">Form açıklaması</label>
+    <textarea id="expense-description" formControlName="description" rows="3"></textarea>
+
+    @if (form.controls.description.touched && form.controls.description.invalid) {
+      <small>Açıklama en fazla 1000 karakter olabilir.</small>
+    }
+  </div>
+
+  <div>
+    <label for="expense-currency">Para birimi</label>
+    <select id="expense-currency" formControlName="currency">
+      @for (currency of currencies; track currency.value) {
+        <option [ngValue]="currency.value">{{ currency.label }}</option>
+      }
+    </select>
+  </div>
+
+  <fieldset>
+    <legend>Gider kalemi</legend>
+
+    <div>
+      <label for="expense-category">Kategori</label>
+      <select id="expense-category" formControlName="category">
+        @for (category of categories; track category.value) {
+          <option [ngValue]="category.value">{{ category.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label for="expense-date">Gider tarihi</label>
+      <input id="expense-date" type="date" formControlName="expenseDate" />
+
+      @if (form.controls.expenseDate.touched && form.controls.expenseDate.invalid) {
+        <small>Gider tarihi zorunludur.</small>
+      }
+    </div>
+
+    <div>
+      <label for="item-description">Gider açıklaması</label>
+      <input id="item-description" type="text" formControlName="itemDescription" />
+
+      @if (form.controls.itemDescription.touched && form.controls.itemDescription.invalid) {
+        <small>Gider açıklaması zorunludur ve en fazla 500 karakter olabilir.</small>
+      }
+    </div>
+
+    <div>
+      <label for="expense-amount">Tutar</label>
+      <input
+        id="expense-amount"
+        type="number"
+        min="0.01"
+        max="5000"
+        step="0.01"
+        formControlName="amount"
+      />
+
+      @if (form.controls.amount.touched && form.controls.amount.invalid) {
+        <small>Tutar 0,01 ile 5000 arasında olmalıdır.</small>
+      }
+    </div>
+  </fieldset>
+
+  <button type="submit">Gider formunu kaydet</button>
+</form>
