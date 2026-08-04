@@ -7,6 +7,15 @@
   @if (expense.description) {
     <p>{{ expense.description }}</p>
   }
+  @if (
+    expense.status === statuses.ChangeRequested &&
+    expense.changeRequestReason
+  ) {
+  <p>
+    <strong>Reason for requested changes:</strong>
+    {{ expense.changeRequestReason }}
+  </p>
+  }
 
   <p>Created: {{ expense.createdAt | date: 'dd.MM.yyyy' }}</p>
 

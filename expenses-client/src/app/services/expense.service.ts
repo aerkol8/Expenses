@@ -2,7 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { ExpenseForm, ExpenseFormInput } from '../models/expense-form';
+import {
+  ExpenseForm,
+  ExpenseFormInput,
+  ManagerExpenseForm,
+  RequestExpenseChangesInput,
+} from '../models/expense-form';
 
 @Injectable({
   providedIn: 'root',
@@ -10,6 +15,7 @@ import { ExpenseForm, ExpenseFormInput } from '../models/expense-form';
 export class ExpenseService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = 'https://localhost:7297/api/ExpenseForms';
+  private readonly managerApiUrl = 'https://localhost:7297/api/Manager';
 
   getAll(): Observable<ExpenseForm[]> {
     return this.http.get<ExpenseForm[]>(this.apiUrl);
@@ -29,5 +35,29 @@ export class ExpenseService {
 
   remove(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+  getExpensesAwaitingApproval(): Observable<ManagerExpenseForm[]> {
+    return this.http.get<ManagerExpenseForm[]>(
+      `${this.managerApiUrl}/expense-forms/awaiting-approval`,
+    );
+  }
+
+  approveExpenseByManager(
+    id: number,
+  ): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.managerApiUrl}/expense-forms/${id}/approve`,
+      {},
+    );
+  }
+
+  requestChangesByManager(
+    id: number,
+    input: RequestExpenseChangesInput,
+  ): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.managerApiUrl}/expense-forms/${id}/request-changes`,
+      input,
+    );
   }
 }

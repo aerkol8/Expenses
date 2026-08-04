@@ -23,6 +23,7 @@ describe('SubmittedExpensesPageComponent', () => {
     updatedAt: null,
     status: ExpenseFormStatus.PendingApproval,
     managerId: 'manager-1',
+    changeRequestReason: null,
     expenseItems: [
       {
         id: 1,

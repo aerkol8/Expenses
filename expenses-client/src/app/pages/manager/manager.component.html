@@ -1,6 +1,124 @@
 <app-navbar />
 
 <main>
-  <h1>Manager Panel</h1>
-  <p>You can review your team's expense requests and manage approval workflows.</p>
+  <h1>Expenses Awaiting Approval</h1>
+
+  <p>
+    Review the pending expense forms submitted by your employees.
+  </p>
+
+  @if (successMessage) {
+    <p role="status">
+      {{ successMessage }}
+    </p>
+  }
+
+  @if (errorMessage) {
+    <p role="alert">
+      {{ errorMessage }}
+    </p>
+  }
+
+  @if (isLoading) {
+    <p>Loading expenses awaiting approval...</p>
+  } @else if (expenses.length === 0 && !errorMessage) {
+    <p>There are no expenses awaiting your approval.</p>
+  } @else {
+    @for (expense of expenses; track expense.id) {
+      <section>
+        <p>
+          <strong>Submitted by:</strong>
+          {{ expense.employeeName }}
+        </p>
+
+        <app-expense-card [expense]="expense" />
+
+        @if (changeRequestExpenseId === expense.id) {
+          <form
+            [formGroup]="changeRequestForm"
+            (ngSubmit)="requestChanges()"
+          >
+            <div>
+              <label
+                [attr.for]="'change-reason-' + expense.id"
+              >
+                Reason for requested changes
+              </label>
+
+              <textarea
+                [id]="'change-reason-' + expense.id"
+                formControlName="reason"
+                rows="4"
+                maxlength="500"
+              ></textarea>
+
+              @if (
+                changeRequestForm.controls.reason.touched &&
+                (
+                  changeRequestForm.controls.reason.hasError(
+                    'required'
+                  ) ||
+                  changeRequestForm.controls.reason.hasError(
+                    'pattern'
+                  )
+                )
+              ) {
+                <small>Change reason is required.</small>
+              }
+
+              @if (
+                changeRequestForm.controls.reason.touched &&
+                changeRequestForm.controls.reason.hasError(
+                  'maxlength'
+                )
+              ) {
+                <small>
+                  Change reason can be at most 500 characters.
+                </small>
+              }
+            </div>
+
+            <button
+              type="submit"
+              [disabled]="processingExpenseId !== null"
+            >
+              {{
+                processingExpenseId === expense.id
+                  ? 'Requesting Changes...'
+                  : 'Submit Change Request'
+              }}
+            </button>
+
+            <button
+              type="button"
+              [disabled]="processingExpenseId !== null"
+              (click)="cancelRequestingChanges()"
+            >
+              Cancel
+            </button>
+          </form>
+        } @else {
+          <button
+            type="button"
+            [disabled]="processingExpenseId !== null"
+            (click)="approveExpense(expense.id)"
+          >
+            {{
+              processingExpenseId === expense.id
+                ? 'Approving...'
+                : 'Approve'
+            }}
+          </button>
+
+          <button
+            type="button"
+            [disabled]="processingExpenseId !== null"
+            (click)="startRequestingChanges(expense.id)"
+          >
+            Request Changes
+          </button>
+        }
+      </section>
+    }
+  }
 </main>

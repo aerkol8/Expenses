@@ -25,6 +25,7 @@ export interface ExpenseForm {
   updatedAt: string | null;
   status: ExpenseFormStatus;
   managerId: string | null;
+  changeRequestReason: string | null;
   expenseItems: ExpenseItem[];
 }
 
@@ -33,4 +34,10 @@ export interface ExpenseFormInput {
   description: string | null;
   currency: CurrencyType;
   expenseItems: ExpenseItemInput[];
+}
+export interface ManagerExpenseForm extends ExpenseForm {
+  employeeName: string;
+}
+export interface RequestExpenseChangesInput {
+  reason: string;
 }

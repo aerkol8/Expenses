@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -12,6 +12,7 @@ export class LoginComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly changeDetector = inject(ChangeDetectorRef);
 
   errorMessage = '';
   isLoading = false;
@@ -39,6 +40,7 @@ export class LoginComponent {
       error: () => {
         this.isLoading = false;
         this.errorMessage = 'Invalid email or password.';
+        this.changeDetector.detectChanges();
       },
     });
   }

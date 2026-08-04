@@ -19,7 +19,7 @@ export class ExpenseCardComponent {
     [CurrencyType.PKR]: 'PKR',
     [CurrencyType.INR]: 'INR',
   };
-
+  readonly statuses = ExpenseFormStatus;
   readonly statusLabels: Record<ExpenseFormStatus, string> = {
     [ExpenseFormStatus.PendingApproval]: 'Pending Approval',
     [ExpenseFormStatus.ChangeRequested]: 'Changes Requested',
