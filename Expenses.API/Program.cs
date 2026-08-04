@@ -24,15 +24,15 @@ builder.Services
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
 
-// JWT ayarlarýný oku
+// JWT ayarlarï¿½nï¿½ oku
 var jwtSecret = builder.Configuration["Jwt:Secret"]
-    ?? throw new InvalidOperationException("Jwt:Secret bulunamadý.");
+    ?? throw new InvalidOperationException("Jwt:Secret bulunamadï¿½.");
 
 var jwtIssuer = builder.Configuration["Jwt:Issuer"]
-    ?? throw new InvalidOperationException("Jwt:Issuer bulunamadý.");
+    ?? throw new InvalidOperationException("Jwt:Issuer bulunamadï¿½.");
 
 var jwtAudience = builder.Configuration["Jwt:Audience"]
-    ?? throw new InvalidOperationException("Jwt:Audience bulunamadý.");
+    ?? throw new InvalidOperationException("Jwt:Audience bulunamadï¿½.");
 
 // JWT Authentication
 builder.Services
@@ -80,6 +80,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<ExpenseFormsService>();
+builder.Services.AddScoped<ManagerService>();
 
 var app = builder.Build();
 
@@ -98,7 +99,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseCors("AngularClient");
 
-// Sýra önemli
+// Sï¿½ra ï¿½nemli
 app.UseAuthentication();
 app.UseAuthorization();
 

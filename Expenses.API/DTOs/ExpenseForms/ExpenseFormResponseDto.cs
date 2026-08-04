@@ -21,7 +21,7 @@ namespace Expenses.API.DTOs.ExpenseForms
         public ExpenseFormStatus Status { get; set; }
 
         public string? ManagerId { get; set; }
-
+        public string? ChangeRequestReason { get; set; }
         public List<ExpenseItemResponseDto> ExpenseItems { get; set; }
             = new List<ExpenseItemResponseDto>();
     }

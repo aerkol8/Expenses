@@ -1,4 +1,5 @@
-﻿using Expenses.API.Data.Models;
+using Expenses.API.Data.Constants;
+using Expenses.API.Data.Models;
 using Microsoft.AspNetCore.Identity;
 
 namespace Expenses.API.Data
@@ -13,107 +14,147 @@ namespace Expenses.API.Data
             var userManager =
                 services.GetRequiredService<UserManager<ApplicationUser>>();
 
-            string[] roles =
-            {
-            "Employee",
-            "Manager",
-            "Accountant",
-            "Admin"
-        };
-
-            foreach (var role in roles)
+            foreach (var role in RoleNames.All)
             {
                 if (!await roleManager.RoleExistsAsync(role))
                 {
-                    await roleManager.CreateAsync(
+                    var roleResult = await roleManager.CreateAsync(
                         new IdentityRole(role));
+
+                    EnsureSucceeded(
+                        roleResult,
+                        $"Role '{role}' could not be created");
                 }
             }
 
-            const string email = "employee@expenses.com";
-            const string password = "Employee123!";
+            var managerOne = await EnsureUserAsync(
+                userManager,
+                email: "manager@expenses.com",
+                password: "Manager123!",
+                userName: "manager1",
+                firstName: "Manager",
+                lastName: "One",
+                role: RoleNames.Manager,
+                managerId: null);
 
+            var managerTwo = await EnsureUserAsync(
+                userManager,
+                email: "manager2@expenses.com",
+                password: "Manager123!",
+                userName: "manager2",
+                firstName: "Manager",
+                lastName: "Two",
+                role: RoleNames.Manager,
+                managerId: null);
+
+            await EnsureUserAsync(
+                userManager,
+                email: "employee@expenses.com",
+                password: "Employee123!",
+                userName: "employee1",
+                firstName: "Employee",
+                lastName: "One",
+                role: RoleNames.Employee,
+                managerId: managerOne.Id);
+
+            await EnsureUserAsync(
+                userManager,
+                email: "employee2@expenses.com",
+                password: "Employee123!",
+                userName: "employee2",
+                firstName: "Employee",
+                lastName: "Two",
+                role: RoleNames.Employee,
+                managerId: managerTwo.Id);
+        }
+
+        private static async Task<ApplicationUser> EnsureUserAsync(
+            UserManager<ApplicationUser> userManager,
+            string email,
+            string password,
+            string userName,
+            string firstName,
+            string lastName,
+            string role,
+            string? managerId)
+        {
             var user = await userManager.FindByEmailAsync(email);
 
             if (user is null)
             {
                 user = new ApplicationUser
                 {
-                    UserName = "employee1",
+                    UserName = userName,
                     Email = email,
-                    EmailConfirmed = true
-                };
-
-                var result = await userManager.CreateAsync(
-                    user,
-                    password);
-
-                if (result.Succeeded)
-                {
-                    await userManager.AddToRoleAsync(
-                        user,
-                        "Employee");
-                }
-            }
-            const string managerEmail = "manager@expenses.com";
-            const string managerPassword = "Manager123!";
-
-            var manager = await userManager.FindByEmailAsync(managerEmail);
-
-            if (manager is null)
-            {
-                manager = new ApplicationUser
-                {
-                    UserName = "manager1",
-                    Email = managerEmail,
-                    EmailConfirmed = true
+                    EmailConfirmed = true,
+                    FirstName = firstName,
+                    LastName = lastName,
+                    ManagerId = managerId
                 };
 
                 var createResult = await userManager.CreateAsync(
-                    manager,
-                    managerPassword);
+                    user,
+                    password);
 
-                if (!createResult.Succeeded)
+                EnsureSucceeded(
+                    createResult,
+                    $"User '{email}' could not be created");
+            }
+            else
+            {
+                var needsUpdate =
+                    user.UserName != userName ||
+                    user.FirstName != firstName ||
+                    user.LastName != lastName ||
+                    user.ManagerId != managerId ||
+                    !user.EmailConfirmed;
+
+                if (needsUpdate)
                 {
-                    var errors = string.Join(
-                        " | ",
-                        createResult.Errors.Select(error =>
-                            $"{error.Code}: {error.Description}"));
+                    user.UserName = userName;
+                    user.FirstName = firstName;
+                    user.LastName = lastName;
+                    user.ManagerId = managerId;
+                    user.EmailConfirmed = true;
 
-                    throw new Exception($"Manager cannot created: {errors}");
+                    var updateResult = await userManager.UpdateAsync(user);
+
+                    EnsureSucceeded(
+                        updateResult,
+                        $"User '{email}' could not be updated");
                 }
             }
 
-            // even if user exists
-            if (!await userManager.IsInRoleAsync(manager, "Manager"))
+            if (!await userManager.IsInRoleAsync(user, role))
             {
                 var roleResult = await userManager.AddToRoleAsync(
-                    manager,
-                    "Manager");
+                    user,
+                    role);
 
-                if (!roleResult.Succeeded)
-                {
-                    throw new Exception("Manager role cannot be assigned.");
-                }
+                EnsureSucceeded(
+                    roleResult,
+                    $"Role '{role}' could not be assigned to '{email}'");
             }
-            if (user.ManagerId != manager.Id)
+
+            return user;
+        }
+
+        private static void EnsureSucceeded(
+            IdentityResult result,
+            string operation)
+        {
+            if (result.Succeeded)
             {
-                user.ManagerId = manager.Id;
-
-                var employeeUpdateResult =
-                    await userManager.UpdateAsync(user);
-
-                if (!employeeUpdateResult.Succeeded)
-                {
-                    var errors = string.Join(
-                        " | ",
-                        employeeUpdateResult.Errors.Select(error =>
-                            $"{error.Code}: {error.Description}"));
-
-                    throw new Exception(
-                        $"Employee manager cannot be assigned: {errors}");
-                }
+                return;
             }
+
+            var errors = string.Join(
+                " | ",
+                result.Errors.Select(error =>
+                    $"{error.Code}: {error.Description}"));
+
+            throw new InvalidOperationException(
+                $"{operation}: {errors}");
         }
     }
 }

@@ -20,6 +20,7 @@ namespace Expenses.API.Data.Services
             var expenseForms = await _context.ExpenseForms
                 .AsNoTracking()
                 .Include(form => form.ExpenseItems)
+                .Include(form => form.ExpenseTransactions)
                 .Where(form => form.EmployeeId == employeeId)
                 .OrderByDescending(form => form.CreatedAt)
                 .ToListAsync();
@@ -29,11 +30,7 @@ namespace Expenses.API.Data.Services
                 .ToList();
         }
 
-        public async Task<(
-            ExpenseFormResponseDto? Form,
-            string? Error)> CreateAsync(
-            string employeeId,
-            CreateExpenseFormRequestDto request)
+        public async Task<(ExpenseFormResponseDto? Form, string? Error)> CreateAsync(string employeeId, CreateExpenseFormRequestDto request)
         {
             var validationError = ValidateRequest(request);
 
@@ -105,12 +102,7 @@ namespace Expenses.API.Data.Services
                 null);
         }
 
-        public async Task<(
-            ExpenseFormResponseDto? Form,
-            string? Error)> UpdateAsync(
-            int expenseFormId,
-            string employeeId,
-            CreateExpenseFormRequestDto request)
+        public async Task<( ExpenseFormResponseDto? Form,string? Error)> UpdateAsync(int expenseFormId, string employeeId, CreateExpenseFormRequestDto request)
         {
             var validationError = ValidateRequest(request);
 
@@ -283,6 +275,21 @@ namespace Expenses.API.Data.Services
                 Status = expenseForm.Status,
 
                 ManagerId = expenseForm.ManagerId,
+                ChangeRequestReason =
+                    expenseForm.Status ==
+                        ExpenseFormStatus.ChangeRequested
+                            ? expenseForm.ExpenseTransactions
+                                .Where(transaction =>
+                                    transaction.Action ==
+                                        ExpenseAction.ChangeRequested)
+                                .OrderByDescending(transaction =>
+                                    transaction.CreatedAt)
+                                .ThenByDescending(transaction =>
+                                    transaction.Id)
+                                .Select(transaction =>
+                                    transaction.Comment)
+                                .FirstOrDefault()
+                            : null,
 
                 ExpenseItems = expenseForm.ExpenseItems
                     .Select(item =>
