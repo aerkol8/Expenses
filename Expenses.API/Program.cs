@@ -81,7 +81,7 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<ExpenseFormsService>();
 builder.Services.AddScoped<ManagerService>();
-
+builder.Services.AddScoped<AccountantService>();
 var app = builder.Build();
 
 

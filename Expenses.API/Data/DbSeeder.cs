@@ -45,8 +45,20 @@ namespace Expenses.API.Data
                 firstName: "Manager",
                 lastName: "Two",
                 role: RoleNames.Manager,
-                managerId: null);
+                managerId: null
+            );
 
+            await EnsureUserAsync(
+                userManager,
+                email: "accountant@expenses.com",
+                password: "Accountant123!",
+                userName: "accountant1",
+                firstName: "Accountant",
+                lastName: "One",
+                role: RoleNames.Accountant,
+                managerId: null
+            );
+            
             await EnsureUserAsync(
                 userManager,
                 email: "employee@expenses.com",
@@ -123,6 +135,20 @@ namespace Expenses.API.Data
                         updateResult,
                         $"User '{email}' could not be updated");
                 }
+            }
+            if (!await userManager.CheckPasswordAsync(user, password))
+            {
+                var resetToken =
+                    await userManager.GeneratePasswordResetTokenAsync(user);
+
+                var passwordResult = await userManager.ResetPasswordAsync(
+                    user,
+                    resetToken,
+                    password);
+
+                EnsureSucceeded(
+                    passwordResult,
+                    $"Password for '{email}' could not be reset");
             }
 
             if (!await userManager.IsInRoleAsync(user, role))
