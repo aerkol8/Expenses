@@ -1,6 +1,51 @@
 <app-navbar />
 
 <main>
-  <h1>Accountant Panel</h1>
-  <p>You can review approved expenses and track payment processes.</p>
+  <h1>Expenses Awaiting Payment</h1>
+
+  <p>
+    Review manager-approved expense forms and complete their
+    payment process.
+  </p>
+
+  @if (successMessage) {
+    <p role="status">
+      {{ successMessage }}
+    </p>
+  }
+
+  @if (errorMessage) {
+    <p role="alert">
+      {{ errorMessage }}
+    </p>
+  }
+
+  @if (isLoading) {
+    <p>Loading expenses awaiting payment...</p>
+  } @else if (expenses.length === 0 && !errorMessage) {
+    <p>There are no expenses awaiting payment.</p>
+  } @else {
+    @for (expense of expenses; track expense.id) {
+      <section>
+        <p>
+          <strong>Submitted by:</strong>
+          {{ expense.employeeName }}
+        </p>
+
+        <app-expense-card [expense]="expense" />
+
+        <button
+          type="button"
+          [disabled]="processingExpenseId !== null"
+          (click)="markExpenseAsPaid(expense.id)"
+        >
+          {{
+            processingExpenseId === expense.id
+              ? 'Marking as Paid...'
+              : 'Mark as Paid'
+          }}
+        </button>
+      </section>
+    }
+  }
 </main>

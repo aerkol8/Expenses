@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import {
+  AccountantExpenseForm,
   ExpenseForm,
   ExpenseFormInput,
   ManagerExpenseForm,
@@ -16,6 +17,8 @@ export class ExpenseService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = 'https://localhost:7297/api/ExpenseForms';
   private readonly managerApiUrl = 'https://localhost:7297/api/Manager';
+  private readonly accountantApiUrl = 'https://localhost:7297/api/Accountant';
+
 
   getAll(): Observable<ExpenseForm[]> {
     return this.http.get<ExpenseForm[]>(this.apiUrl);
@@ -58,6 +61,21 @@ export class ExpenseService {
     return this.http.post<{ message: string }>(
       `${this.managerApiUrl}/expense-forms/${id}/request-changes`,
       input,
+    );
+  }
+
+  getExpensesAwaitingPayment(): Observable<AccountantExpenseForm[]> {
+    return this.http.get<AccountantExpenseForm[]>(
+      `${this.accountantApiUrl}/expense-forms/awaiting-payment`,
+    );
+  }
+
+  markExpenseAsPaid(
+    id: number,
+  ): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.accountantApiUrl}/expense-forms/${id}/mark-as-paid`,
+      {},
     );
   }
 }

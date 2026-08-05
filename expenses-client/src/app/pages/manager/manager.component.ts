@@ -102,6 +102,7 @@ export class ManagerPageComponent implements OnInit {
     this.changeRequestExpenseId = null;
     this.changeRequestForm.reset();
   }
+  
   requestChanges(): void {
     if (
       this.changeRequestExpenseId === null ||

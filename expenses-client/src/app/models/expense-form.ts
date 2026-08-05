@@ -38,6 +38,10 @@ export interface ExpenseFormInput {
 export interface ManagerExpenseForm extends ExpenseForm {
   employeeName: string;
 }
+export interface AccountantExpenseForm extends ExpenseForm {
+  employeeName: string;
+}
+
 export interface RequestExpenseChangesInput {
   reason: string;
 }
