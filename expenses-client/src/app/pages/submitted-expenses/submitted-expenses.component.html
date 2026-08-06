@@ -6,6 +6,9 @@
   <button type="button" routerLink="/employee">
     Create New Expense
   </button>
+  <app-expense-list-filters
+    (filtersApplied)="applyFilters($event)"
+  />
 
   @if (successMessage) {
     <p role="status">{{ successMessage }}</p>
@@ -23,6 +26,14 @@
     @for (expense of expenses; track expense.id) {
       <section>
         <app-expense-card [expense]="expense" />
+        <a
+          [routerLink]="[
+            '/employee/submitted-expenses',
+            expense.id
+          ]"
+        >
+          View Details
+        </a>
 
         @if (canEdit(expense)) {
           @if (editingExpense?.id !== expense.id) {

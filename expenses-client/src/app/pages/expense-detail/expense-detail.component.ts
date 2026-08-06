@@ -1,0 +1,103 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  ChangeDetectorRef,
+  Component,
+  inject,
+  OnInit,
+} from '@angular/core';
+import {
+  ActivatedRoute,
+  RouterLink,
+} from '@angular/router';
+
+import { ExpenseCardComponent } from '../../components/expense-card/expense-card.component';
+import { NavbarComponent } from '../../components/navbar/navbar.component';
+import { ExpenseForm } from '../../models/expense-form';
+import { ExpenseService } from '../../services/expense.service';
+
+@Component({
+  selector: 'app-expense-detail',
+  standalone: true,
+  imports: [
+    NavbarComponent,
+    ExpenseCardComponent,
+    RouterLink,
+  ],
+  templateUrl: './expense-detail.component.html',
+})
+export class ExpenseDetailPageComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly expenseService = inject(ExpenseService);
+  private readonly changeDetector = inject(ChangeDetectorRef);
+
+  expense: ExpenseForm | null = null;
+  isLoading = true;
+  errorMessage = '';
+  backRoute = '/';
+  backLabel = 'Back';
+
+  ngOnInit(): void {
+    this.backRoute =
+      this.route.snapshot.data['backRoute'] ?? '/';
+
+    this.backLabel =
+      this.route.snapshot.data['backLabel'] ?? 'Back';
+
+    const expenseId = Number(
+      this.route.snapshot.paramMap.get('id'),
+    );
+
+    if (!Number.isInteger(expenseId) || expenseId <= 0) {
+      this.isLoading = false;
+      this.errorMessage = 'Invalid expense form identifier.';
+      return;
+    }
+
+    const detailSource = this.route.snapshot.data['detailSource'];
+      
+
+   const expenseRequest =
+    detailSource === 'manager'
+      ? this.expenseService.getManagerExpenseById(expenseId)
+      : detailSource === 'accountant'
+        ? this.expenseService.getAccountantExpenseById(expenseId)
+        : this.expenseService.getById(expenseId);
+
+    expenseRequest.subscribe({
+      next: (expense) => {
+        this.expense = expense;
+        this.isLoading = false;
+        this.changeDetector.markForCheck();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.isLoading = false;
+        this.errorMessage = this.getErrorMessage(error);
+        this.changeDetector.markForCheck();
+      },
+    });
+  }
+
+  private getErrorMessage(error: HttpErrorResponse): string {
+    if (typeof error.error?.message === 'string') {
+      return error.error.message;
+    }
+
+    if (error.status === 0) {
+      return 'Failed to reach the backend server.';
+    }
+
+    if (error.status === 401) {
+      return 'Your session has expired. Please log in again.';
+    }
+
+    if (error.status === 403) {
+      return 'You do not have permission to view this expense.';
+    }
+
+    if (error.status === 404) {
+      return 'Expense form could not be found.';
+    }
+
+    return 'An error occurred while loading the expense.';
+  }
+}

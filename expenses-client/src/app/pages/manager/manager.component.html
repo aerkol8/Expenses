@@ -6,6 +6,9 @@
   <p>
     Review the pending expense forms submitted by your employees.
   </p>
+  <app-expense-list-filters
+    (filtersApplied)="applyFilters($event)"
+  />
 
   @if (successMessage) {
     <p role="status">
@@ -32,6 +35,15 @@
         </p>
 
         <app-expense-card [expense]="expense" />
+
+        <a
+          [routerLink]="[
+            '/manager/expense-forms',
+            expense.id
+          ]"
+        >
+          View Details
+        </a>
 
         @if (changeRequestExpenseId === expense.id) {
           <form

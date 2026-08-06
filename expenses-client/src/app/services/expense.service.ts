@@ -1,4 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpParams,
+} from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -6,6 +9,7 @@ import {
   AccountantExpenseForm,
   ExpenseForm,
   ExpenseFormInput,
+  ExpenseListFilters,
   ManagerExpenseForm,
   RequestExpenseChangesInput,
 } from '../models/expense-form';
@@ -20,8 +24,15 @@ export class ExpenseService {
   private readonly accountantApiUrl = 'https://localhost:7297/api/Accountant';
 
 
-  getAll(): Observable<ExpenseForm[]> {
-    return this.http.get<ExpenseForm[]>(this.apiUrl);
+  getAll(
+    filters: ExpenseListFilters = {},
+  ): Observable<ExpenseForm[]> {
+    return this.http.get<ExpenseForm[]>(
+      this.apiUrl,
+      {
+        params: this.buildFilterParams(filters),
+      },
+    );
   }
 
   getById(id: number): Observable<ExpenseForm> {
@@ -39,9 +50,21 @@ export class ExpenseService {
   remove(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
-  getExpensesAwaitingApproval(): Observable<ManagerExpenseForm[]> {
+  getExpensesAwaitingApproval(
+    filters: ExpenseListFilters = {},
+  ): Observable<ManagerExpenseForm[]> {
     return this.http.get<ManagerExpenseForm[]>(
       `${this.managerApiUrl}/expense-forms/awaiting-approval`,
+      {
+        params: this.buildFilterParams(filters),
+      },
+    );
+  }
+  getManagerExpenseById(
+    id: number,
+  ): Observable<ManagerExpenseForm> {
+    return this.http.get<ManagerExpenseForm>(
+      `${this.managerApiUrl}/expense-forms/${id}`,
     );
   }
 
@@ -64,9 +87,21 @@ export class ExpenseService {
     );
   }
 
-  getExpensesAwaitingPayment(): Observable<AccountantExpenseForm[]> {
+ getExpensesAwaitingPayment(
+    filters: ExpenseListFilters = {},
+  ): Observable<AccountantExpenseForm[]> {
     return this.http.get<AccountantExpenseForm[]>(
       `${this.accountantApiUrl}/expense-forms/awaiting-payment`,
+      {
+        params: this.buildFilterParams(filters),
+      },
+    );
+  }
+  getAccountantExpenseById(
+    id: number,
+  ): Observable<AccountantExpenseForm> {
+    return this.http.get<AccountantExpenseForm>(
+      `${this.accountantApiUrl}/expense-forms/${id}`,
     );
   }
 
@@ -77,5 +112,40 @@ export class ExpenseService {
       `${this.accountantApiUrl}/expense-forms/${id}/mark-as-paid`,
       {},
     );
+  }
+
+  private buildFilterParams(
+    filters: ExpenseListFilters,
+  ): HttpParams {
+    let params = new HttpParams();
+
+    const searchTerm = filters.searchTerm?.trim();
+
+    if (searchTerm) {
+      params = params.set('searchTerm', searchTerm);
+    }
+
+    if (filters.category !== undefined) {
+      params = params.set(
+        'category',
+        filters.category.toString(),
+      );
+    }
+
+    if (filters.expenseDateFrom) {
+        params = params.set(
+          'expenseDateFrom',
+          filters.expenseDateFrom,
+        );
+      }
+
+      if (filters.expenseDateTo) {
+        params = params.set(
+          'expenseDateTo',
+          filters.expenseDateTo,
+        );
+      }
+
+    return params;
   }
 }

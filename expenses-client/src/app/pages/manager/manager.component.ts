@@ -10,11 +10,18 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 import { ExpenseCardComponent } from '../../components/expense-card/expense-card.component';
 import { NavbarComponent } from '../../components/navbar/navbar.component';
-import { ManagerExpenseForm } from '../../models/expense-form';
+import {
+  ExpenseListFilters,
+  ManagerExpenseForm,
+} from '../../models/expense-form';
 import { ExpenseService } from '../../services/expense.service';
+import {
+  ExpenseListFiltersComponent,
+} from '../../components/expense-list-filters/expense-list-filters.component';
 
 @Component({
   selector: 'app-manager',
@@ -22,8 +29,10 @@ import { ExpenseService } from '../../services/expense.service';
   imports: [
     NavbarComponent,
     ExpenseCardComponent,
+    ExpenseListFiltersComponent,
     ReactiveFormsModule,
-  ],
+    RouterLink,
+],
   templateUrl: './manager.component.html',
 })
 export class ManagerPageComponent implements OnInit {
@@ -151,26 +160,39 @@ export class ManagerPageComponent implements OnInit {
         },
       });
   }
+  applyFilters(filters: ExpenseListFilters): void {
+    if (this.processingExpenseId !== null) {
+      return;
+    }
 
-  private loadExpensesAwaitingApproval(): void {
-    this.isLoading = true;
-    this.errorMessage = '';
+    this.changeRequestExpenseId = null;
+    this.changeRequestForm.reset();
+    this.successMessage = '';
 
-    this.expenseService.getExpensesAwaitingApproval().subscribe({
-      next: (expenses) => {
-        this.expenses = expenses;
-        this.isLoading = false;
-        this.changeDetector.markForCheck();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.isLoading = false;
-        this.errorMessage = this.getErrorMessage(
-          error,
-          'An error occurred while loading expenses awaiting approval.',
-        );
-        this.changeDetector.markForCheck();
-      },
-    });
+    this.loadExpensesAwaitingApproval(filters);
+  }
+
+  private loadExpensesAwaitingApproval(
+    filters: ExpenseListFilters = {},
+  ): void {
+      this.isLoading = true;
+      this.errorMessage = '';
+
+      this.expenseService.getExpensesAwaitingApproval(filters).subscribe({
+        next: (expenses) => {
+          this.expenses = expenses;
+          this.isLoading = false;
+          this.changeDetector.markForCheck();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.isLoading = false;
+          this.errorMessage = this.getErrorMessage(
+            error,
+            'An error occurred while loading expenses awaiting approval.',
+          );
+          this.changeDetector.markForCheck();
+        },
+      });
   }
 
   private getErrorMessage(

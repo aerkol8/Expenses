@@ -7,6 +7,9 @@
     Review manager-approved expense forms and complete their
     payment process.
   </p>
+  <app-expense-list-filters
+    (filtersApplied)="applyFilters($event)"
+  />
 
   @if (successMessage) {
     <p role="status">
@@ -33,6 +36,14 @@
         </p>
 
         <app-expense-card [expense]="expense" />
+        <a
+          [routerLink]="[
+            '/accountant/expense-forms',
+            expense.id
+          ]"
+        >
+          View Details
+        </a>
 
         <button
           type="button"

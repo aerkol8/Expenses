@@ -5,16 +5,23 @@ import {
   inject,
   OnInit,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { NavbarComponent } from '../../components/navbar/navbar.component';
-import { AccountantExpenseForm } from '../../models/expense-form';
+import {
+  AccountantExpenseForm,
+  ExpenseListFilters,
+} from '../../models/expense-form';
 import { ExpenseService } from '../../services/expense.service';
 import { ExpenseCardComponent } from '../../components/expense-card/expense-card.component';
+import {
+  ExpenseListFiltersComponent,
+} from '../../components/expense-list-filters/expense-list-filters.component';
 
 @Component({
   selector: 'app-accountant',
   standalone: true,
-  imports: [NavbarComponent, ExpenseCardComponent],
+  imports: [NavbarComponent, ExpenseCardComponent, RouterLink, ExpenseListFiltersComponent],
   templateUrl: './accountant.component.html',
 })
 export class AccountantPageComponent implements OnInit {
@@ -60,12 +67,22 @@ export class AccountantPageComponent implements OnInit {
       },
     });
   }
+  applyFilters(filters: ExpenseListFilters): void {
+    if (this.processingExpenseId !== null) {
+      return;
+    }
 
-  private loadExpensesAwaitingPayment(): void {
+    this.successMessage = '';
+    this.loadExpensesAwaitingPayment(filters);
+  }
+
+  private loadExpensesAwaitingPayment(
+    filters: ExpenseListFilters = {},
+  ): void {
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.expenseService.getExpensesAwaitingPayment().subscribe({
+    this.expenseService.getExpensesAwaitingPayment(filters).subscribe({
       next: (expenses) => {
         this.expenses = expenses;
         this.isLoading = false;

@@ -1,4 +1,8 @@
-import { ExpenseItem, ExpenseItemInput } from './expense-item';
+import {
+  ExpenseCategory,
+  ExpenseItem,
+  ExpenseItemInput,
+} from './expense-item';
 
 export enum CurrencyType {
   TRY = 1,
@@ -44,4 +48,10 @@ export interface AccountantExpenseForm extends ExpenseForm {
 
 export interface RequestExpenseChangesInput {
   reason: string;
+}
+export interface ExpenseListFilters {
+  searchTerm?: string;
+  category?: ExpenseCategory;
+  expenseDateFrom?: string;
+  expenseDateTo?: string;
 }

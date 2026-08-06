@@ -1,0 +1,19 @@
+<app-navbar />
+
+<main>
+  <h1>Expense Details</h1>
+    <a [routerLink]="backRoute">
+        {{ backLabel }}
+    </a>
+    @if (isLoading) {
+        <p>Loading expense details...</p>
+    }
+   @else if (errorMessage) {
+        <p role="alert">
+        {{ errorMessage }}
+        </p>
+    } 
+    @else if (expense) {
+        <app-expense-card [expense]="expense" />
+  }
+</main>

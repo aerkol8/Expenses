@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { ExpenseListFiltersComponent } from '../../components/expense-list-filters/expense-list-filters.component';
 import {
   ChangeDetectorRef,
   Component,
@@ -14,6 +15,7 @@ import {
   ExpenseForm,
   ExpenseFormInput,
   ExpenseFormStatus,
+  ExpenseListFilters,
 } from '../../models/expense-form';
 import { ExpenseService } from '../../services/expense.service';
 
@@ -24,6 +26,7 @@ import { ExpenseService } from '../../services/expense.service';
     NavbarComponent,
     ExpenseCardComponent,
     ExpenseFormComponent,
+    ExpenseListFiltersComponent,
   ],
   templateUrl: './submitted-expenses.component.html',
 })
@@ -100,11 +103,13 @@ export class SubmittedExpensesPageComponent implements OnInit {
     });
   }
 
-  private loadExpenses(): void {
+  private loadExpenses(
+    filters: ExpenseListFilters = {},
+  ): void {
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.expenseService.getAll().subscribe({
+    this.expenseService.getAll(filters).subscribe({
       next: (expenses) => {
         this.expenses = expenses;
         this.isLoading = false;
@@ -116,6 +121,15 @@ export class SubmittedExpensesPageComponent implements OnInit {
         this.changeDetector.markForCheck();
       },
     });
+  }
+  applyFilters(filters: ExpenseListFilters): void {
+    if (this.isSaving) {
+      return;
+    }
+
+    this.editingExpense = null;
+    this.successMessage = '';
+    this.loadExpenses(filters);
   }
 
   private getErrorMessage(error: HttpErrorResponse): string {

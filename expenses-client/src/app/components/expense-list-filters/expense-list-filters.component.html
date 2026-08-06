@@ -1,0 +1,79 @@
+<form
+  [formGroup]="filterForm"
+  (ngSubmit)="applyFilters()"
+>
+  <fieldset>
+    <legend>Filter Expenses</legend>
+
+    <div>
+      <label for="expense-search">Search</label>
+      <input
+        id="expense-search"
+        type="search"
+        formControlName="searchTerm"
+        maxlength="150"
+        placeholder="Search expenses"
+      />
+    </div>
+
+    <div>
+      <label for="expense-category">Category</label>
+      <select
+        id="expense-category"
+        formControlName="category"
+      >
+        <option [ngValue]="null">All categories</option>
+
+        @for (category of categories; track category.value) {
+          <option [ngValue]="category.value">
+            {{ category.label }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label for="expense-date-from">
+        Expense date from
+      </label>
+
+      <input
+        id="expense-date-from"
+        type="date"
+        formControlName="expenseDateFrom"
+      />
+    </div>
+
+    <div>
+      <label for="expense-date-to">
+        Expense date to
+      </label>
+
+      <input
+        id="expense-date-to"
+        type="date"
+        formControlName="expenseDateTo"
+      />
+    </div>
+
+    @if (
+      filterForm.touched &&
+      filterForm.hasError('invalidDateRange')
+    ) {
+      <small role="alert">
+        Expense date from cannot be later than expense date to.
+      </small>
+    }
+
+    <button type="submit">
+      Apply Filters
+    </button>
+
+    <button
+      type="button"
+      (click)="clearFilters()"
+    >
+      Clear Filters
+    </button>
+  </fieldset>
+</form>
