@@ -22,12 +22,31 @@ namespace Expenses.API.Controllers
         [HttpGet("expense-forms/awaiting-payment")]
         public async Task<
             ActionResult<List<AccountantExpenseFormResponseDto>>>
-            GetExpensesAwaitingPayment()
+            GetExpensesAwaitingPayment(
+                [FromQuery] ExpenseListFilterRequestDto filter)
         {
             var expenses = await _accountantService
-                .GetExpensesAwaitingPaymentAsync();
+                .GetExpensesAwaitingPaymentAsync(filter);
 
             return Ok(expenses);
+        }
+        [HttpGet("expense-forms/{id:int}")]
+        public async Task<
+            ActionResult<AccountantExpenseFormResponseDto>>
+            GetExpenseById(int id)
+        {
+            var expenseForm = await _accountantService
+                .GetExpenseByIdAsync(id);
+
+            if (expenseForm is null)
+            {
+                return NotFound(new
+                {
+                    message = "Expense form could not be found."
+                });
+            }
+
+            return Ok(expenseForm);
         }
         
         [HttpPost("expense-forms/{id:int}/mark-as-paid")]

@@ -15,19 +15,87 @@ namespace Expenses.API.Data.Services
         }
 
         public async Task<List<ExpenseFormResponseDto>>
-            GetForEmployeeAsync(string employeeId)
+            GetForEmployeeAsync(
+                string employeeId,
+                ExpenseListFilterRequestDto filter)
         {
-            var expenseForms = await _context.ExpenseForms
+            var query = _context.ExpenseForms
                 .AsNoTracking()
                 .Include(form => form.ExpenseItems)
                 .Include(form => form.ExpenseTransactions)
-                .Where(form => form.EmployeeId == employeeId)
+                .Where(form => form.EmployeeId == employeeId);
+
+            if (!string.IsNullOrWhiteSpace(filter.SearchTerm))
+            {
+                var searchTerm = filter.SearchTerm.Trim();
+
+                query = query.Where(form =>
+                    form.Title.Contains(searchTerm) ||
+                    (
+                        form.Description != null &&
+                        form.Description.Contains(searchTerm)
+                    ) ||
+                    form.ExpenseItems.Any(item =>
+                        item.Description.Contains(searchTerm))
+                );
+            }
+
+            if (
+                filter.Category.HasValue ||
+                filter.ExpenseDateFrom.HasValue ||
+                filter.ExpenseDateTo.HasValue
+            )
+            {
+                var category = filter.Category;
+                var expenseDateFrom =
+                    filter.ExpenseDateFrom?.Date;
+                var expenseDateTo =
+                    filter.ExpenseDateTo?.Date;
+
+                query = query.Where(form =>
+                    form.ExpenseItems.Any(item =>
+                        (
+                            !category.HasValue ||
+                            item.Category == category.Value
+                        ) &&
+                        (
+                            !expenseDateFrom.HasValue ||
+                            item.ExpenseDate >=
+                                expenseDateFrom.Value
+                        ) &&
+                        (
+                            !expenseDateTo.HasValue ||
+                            item.ExpenseDate <=
+                                expenseDateTo.Value
+                        )
+                    )
+                );
+            }
+
+            var expenseForms = await query
                 .OrderByDescending(form => form.CreatedAt)
                 .ToListAsync();
 
             return expenseForms
                 .Select(MapToResponse)
                 .ToList();
+        }
+        public async Task<ExpenseFormResponseDto?>
+            GetForEmployeeByIdAsync(
+                int expenseFormId,
+                string employeeId)
+        {
+            var expenseForm = await _context.ExpenseForms
+                .AsNoTracking()
+                .Include(form => form.ExpenseItems)
+                .Include(form => form.ExpenseTransactions)
+                .SingleOrDefaultAsync(form =>
+                    form.Id == expenseFormId &&
+                    form.EmployeeId == employeeId);
+
+            return expenseForm is null
+                ? null
+                : MapToResponse(expenseForm);
         }
 
         public async Task<(ExpenseFormResponseDto? Form, string? Error)> CreateAsync(string employeeId, CreateExpenseFormRequestDto request)

@@ -16,14 +16,36 @@ namespace Expenses.API.Controllers
         private readonly ExpenseFormsService _expenseFormsService;
 
         public ExpenseFormsController(
-            ExpenseFormsService expenseFormsService)
+             ExpenseFormsService expenseFormsService)
         {
             _expenseFormsService = expenseFormsService;
         }
 
         [HttpGet]
         public async Task<ActionResult<List<ExpenseFormResponseDto>>>
-            GetSubmittedExpenses()
+            GetSubmittedExpenses(
+                [FromQuery] ExpenseListFilterRequestDto filter)
+        {
+            var employeeId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrWhiteSpace(employeeId))
+            {
+                return Unauthorized(new
+                {
+                    message = "User identifier could not be found."
+                });
+            }
+            
+            var forms = await _expenseFormsService
+                .GetForEmployeeAsync(employeeId, filter);
+
+            return Ok(forms);
+        }
+
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<ExpenseFormResponseDto>>
+            GetById(int id)
         {
             var employeeId = User.FindFirstValue(
                 ClaimTypes.NameIdentifier);
@@ -36,10 +58,18 @@ namespace Expenses.API.Controllers
                 });
             }
 
-            var forms = await _expenseFormsService
-                .GetForEmployeeAsync(employeeId);
+            var expenseForm = await _expenseFormsService
+                .GetForEmployeeByIdAsync(id, employeeId);
 
-            return Ok(forms);
+            if (expenseForm is null)
+            {
+                return NotFound(new
+                {
+                    message = "Expense form could not be found."
+                });
+            }
+
+            return Ok(expenseForm);
         }
 
         [HttpPost]

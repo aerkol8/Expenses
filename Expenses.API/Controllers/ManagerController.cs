@@ -20,7 +20,10 @@ namespace Expenses.API.Controllers
         }
 
         [HttpGet("expense-forms/awaiting-approval")]
-        public async Task<ActionResult<List<ManagerExpenseFormResponseDto>>> GetExpensesAwaitingApproval()
+        public async Task<
+        ActionResult<List<ManagerExpenseFormResponseDto>>>
+        GetExpensesAwaitingApproval(
+            [FromQuery] ExpenseListFilterRequestDto filter)
         {
             var managerId = User.FindFirstValue(
                 ClaimTypes.NameIdentifier);
@@ -34,9 +37,40 @@ namespace Expenses.API.Controllers
             }
 
             var expenses = await _managerService
-                .GetExpensesAwaitingApprovalAsync(managerId);
+                .GetExpensesAwaitingApprovalAsync(
+                    managerId,
+                    filter);
 
             return Ok(expenses);
+        }
+        [HttpGet("expense-forms/{id:int}")]
+        public async Task<
+            ActionResult<ManagerExpenseFormResponseDto>>
+            GetExpenseById(int id)
+        {
+            var managerId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrWhiteSpace(managerId))
+            {
+                return Unauthorized(new
+                {
+                    message = "Manager identifier could not be found."
+                });
+            }
+
+            var expenseForm = await _managerService
+                .GetAssignedExpenseByIdAsync(id, managerId);
+
+            if (expenseForm is null)
+            {
+                return NotFound(new
+                {
+                    message = "Expense form could not be found."
+                });
+            }
+
+            return Ok(expenseForm);
         }
         [HttpPost("expense-forms/{id:int}/approve")]
         public async Task<IActionResult> ApproveExpense(int id)
