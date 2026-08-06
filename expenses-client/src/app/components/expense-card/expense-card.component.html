@@ -4,7 +4,7 @@
     <p>{{ statusLabels[expense.status] }}</p>
   </header>
 
-  @if (expense.description) {
+  @if (showDetails && expense.description) {
     <p>{{ expense.description }}</p>
   }
   @if (
@@ -17,14 +17,18 @@
   </p>
   }
 
-  <p>Created: {{ expense.createdAt | date: 'dd.MM.yyyy' }}</p>
+  @if (showDetails) {
+    <p>Created: {{ expense.createdAt | date: 'dd.MM.yyyy' }}</p>
+  }
 
   @if (expense.expenseItems.length > 0) {
     <ul>
       @for (item of expense.expenseItems; track item.id) {
         <li>
           <strong>{{ categoryLabels[item.category] }}</strong>
-          <span> — {{ item.description }}</span>
+          @if (showDetails) {
+            <span> — {{ item.description }}</span>
+          }
           <span>
             —
             {{ item.amount | currency: currencyCodes[expense.currency] : 'symbol-narrow' }}

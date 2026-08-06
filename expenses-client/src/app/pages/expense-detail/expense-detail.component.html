@@ -14,6 +14,21 @@
         </p>
     } 
     @else if (expense) {
-        <app-expense-card [expense]="expense" />
+        @if (expense.employeeName) {
+            <p>
+                <strong>Employee:</strong>
+                {{ expense.employeeName }}
+            </p>
+        }
+        @if (expense.managerName !== undefined) {
+            <p>
+                <strong>Manager:</strong>
+                {{ expense.managerName ?? 'Not assigned' }}
+            </p>
+        }
+        <app-expense-card
+            [expense]="expense"
+            [showDetails]="true"
+        />
   }
 </main>

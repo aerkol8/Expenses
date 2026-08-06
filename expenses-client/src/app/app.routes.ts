@@ -74,6 +74,17 @@ export const routes: Routes = [
     data: { roles: [USER_ROLES.accountant] },
   },
   {
+    path: 'admin/expense-forms/:id',
+    component: ExpenseDetailPageComponent,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      roles: [USER_ROLES.admin],
+      detailSource: 'admin',
+      backRoute: '/admin',
+      backLabel: 'Back to Admin Panel',
+    },
+  },
+  {
     path: 'admin',
     component: AdminPageComponent,
     canActivate: [authGuard, roleGuard],

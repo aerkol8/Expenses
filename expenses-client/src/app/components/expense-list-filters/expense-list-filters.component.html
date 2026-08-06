@@ -31,6 +31,24 @@
         }
       </select>
     </div>
+        @if (showStatusFilter) {
+            <div>
+                <label for="expense-status">Status</label>
+
+                <select
+                id="expense-status"
+                formControlName="status"
+                >
+                <option [ngValue]="null">All statuses</option>
+
+                @for (status of statuses; track status.value) {
+                    <option [ngValue]="status.value">
+                    {{ status.label }}
+                    </option>
+                }
+                </select>
+            </div>
+        }
 
     <div>
       <label for="expense-date-from">

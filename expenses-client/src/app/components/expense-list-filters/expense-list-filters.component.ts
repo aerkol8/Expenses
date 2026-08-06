@@ -2,6 +2,7 @@ import {
   Component,
   EventEmitter,
   inject,
+  Input,
   Output,
 } from '@angular/core';
 import {
@@ -12,7 +13,10 @@ import {
   ValidatorFn,
 } from '@angular/forms';
 
-import { ExpenseListFilters } from '../../models/expense-form';
+import {
+  ExpenseFormStatus,
+  ExpenseListFilters,
+} from '../../models/expense-form';
 import { ExpenseCategory } from '../../models/expense-item';
 
 const dateRangeValidator: ValidatorFn = (
@@ -43,6 +47,28 @@ const dateRangeValidator: ValidatorFn = (
 export class ExpenseListFiltersComponent {
   private readonly formBuilder = inject(FormBuilder);
 
+  @Input()
+  showStatusFilter = false;
+
+  readonly statuses = [
+    {
+      value: ExpenseFormStatus.PendingApproval,
+      label: 'Pending Approval',
+    },
+    {
+      value: ExpenseFormStatus.ChangeRequested,
+      label: 'Changes Requested',
+    },
+    {
+      value: ExpenseFormStatus.Approved,
+      label: 'Approved',
+    },
+    {
+      value: ExpenseFormStatus.Paid,
+      label: 'Paid',
+    },
+  ];
+
   @Output()
   readonly filtersApplied =
     new EventEmitter<ExpenseListFilters>();
@@ -71,6 +97,8 @@ export class ExpenseListFiltersComponent {
         this.formBuilder.nonNullable.control(''),
         expenseDateTo:
         this.formBuilder.nonNullable.control(''),
+        status:
+        this.formBuilder.control<ExpenseFormStatus | null>(null),
     },
     {
         validators: dateRangeValidator,
@@ -90,6 +118,8 @@ export class ExpenseListFiltersComponent {
       category: values.category ?? undefined,
       expenseDateFrom: values.expenseDateFrom || undefined,
       expenseDateTo: values.expenseDateTo || undefined,
+      status: this.showStatusFilter ? values.status ?? undefined : undefined,
+
     });
   }
 
@@ -99,6 +129,7 @@ export class ExpenseListFiltersComponent {
       category: null,
       expenseDateFrom: '',
       expenseDateTo: '',
+      status: null,
     });
 
     this.filtersApplied.emit({});

@@ -7,6 +7,7 @@ import { Observable } from 'rxjs';
 
 import {
   AccountantExpenseForm,
+  AdminExpenseForm,
   ExpenseForm,
   ExpenseFormInput,
   ExpenseListFilters,
@@ -22,6 +23,7 @@ export class ExpenseService {
   private readonly apiUrl = 'https://localhost:7297/api/ExpenseForms';
   private readonly managerApiUrl = 'https://localhost:7297/api/Manager';
   private readonly accountantApiUrl = 'https://localhost:7297/api/Accountant';
+  private readonly adminApiUrl = 'https://localhost:7297/api/Admin';
 
 
   getAll(
@@ -105,6 +107,25 @@ export class ExpenseService {
     );
   }
 
+ getAdminExpenses(
+    filters: ExpenseListFilters = {},
+  ): Observable<AdminExpenseForm[]> {
+    return this.http.get<AdminExpenseForm[]>(
+      `${this.adminApiUrl}/expense-forms`,
+      {
+        params: this.buildFilterParams(filters),
+      },
+    );
+  }
+
+  getAdminExpenseById(
+    id: number,
+  ): Observable<AdminExpenseForm> {
+    return this.http.get<AdminExpenseForm>(
+      `${this.adminApiUrl}/expense-forms/${id}`,
+    );
+  }
+
   markExpenseAsPaid(
     id: number,
   ): Observable<{ message: string }> {
@@ -145,7 +166,12 @@ export class ExpenseService {
           filters.expenseDateTo,
         );
       }
-
+      if (filters.status !== undefined) {
+          params = params.set(
+            'status',
+            filters.status.toString(),
+        );
+      }
     return params;
   }
 }

@@ -9,11 +9,17 @@ import {
   ActivatedRoute,
   RouterLink,
 } from '@angular/router';
+import { Observable } from 'rxjs';
 
 import { ExpenseCardComponent } from '../../components/expense-card/expense-card.component';
 import { NavbarComponent } from '../../components/navbar/navbar.component';
 import { ExpenseForm } from '../../models/expense-form';
 import { ExpenseService } from '../../services/expense.service';
+
+type ExpenseDetail = ExpenseForm & {
+  employeeName?: string;
+  managerName?: string | null;
+};
 
 @Component({
   selector: 'app-expense-detail',
@@ -30,7 +36,7 @@ export class ExpenseDetailPageComponent implements OnInit {
   private readonly expenseService = inject(ExpenseService);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
-  expense: ExpenseForm | null = null;
+  expense: ExpenseDetail | null = null;
   isLoading = true;
   errorMessage = '';
   backRoute = '/';
@@ -54,14 +60,20 @@ export class ExpenseDetailPageComponent implements OnInit {
     }
 
     const detailSource = this.route.snapshot.data['detailSource'];
-      
+    let expenseRequest: Observable<ExpenseDetail>;
 
-   const expenseRequest =
-    detailSource === 'manager'
-      ? this.expenseService.getManagerExpenseById(expenseId)
-      : detailSource === 'accountant'
-        ? this.expenseService.getAccountantExpenseById(expenseId)
-        : this.expenseService.getById(expenseId);
+    if (detailSource === 'manager') {
+      expenseRequest = this.expenseService
+        .getManagerExpenseById(expenseId);
+    } else if (detailSource === 'accountant') {
+      expenseRequest = this.expenseService
+        .getAccountantExpenseById(expenseId);
+    } else if (detailSource === 'admin') {
+      expenseRequest = this.expenseService
+        .getAdminExpenseById(expenseId);
+    } else {
+      expenseRequest = this.expenseService.getById(expenseId);
+    }
 
     expenseRequest.subscribe({
       next: (expense) => {

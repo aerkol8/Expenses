@@ -45,6 +45,10 @@ export interface ManagerExpenseForm extends ExpenseForm {
 export interface AccountantExpenseForm extends ExpenseForm {
   employeeName: string;
 }
+export interface AdminExpenseForm extends ExpenseForm {
+  employeeName: string;
+  managerName: string | null;
+}
 
 export interface RequestExpenseChangesInput {
   reason: string;
@@ -54,4 +58,5 @@ export interface ExpenseListFilters {
   category?: ExpenseCategory;
   expenseDateFrom?: string;
   expenseDateTo?: string;
+  status?: ExpenseFormStatus;
 }

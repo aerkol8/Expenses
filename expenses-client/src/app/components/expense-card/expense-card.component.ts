@@ -11,6 +11,7 @@ import { ExpenseCategory } from '../../models/expense-item';
 })
 export class ExpenseCardComponent {
   @Input({ required: true }) expense!: ExpenseForm;
+  @Input() showDetails = false;
 
   readonly currencyCodes: Record<CurrencyType, string> = {
     [CurrencyType.TRY]: 'TRY',
