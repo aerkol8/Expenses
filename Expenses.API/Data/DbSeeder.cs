@@ -50,6 +50,17 @@ namespace Expenses.API.Data
 
             await EnsureUserAsync(
                 userManager,
+                email: "admin@expenses.com",
+                password: "Admin123!",
+                userName: "admin1",
+                firstName: "Admin",
+                lastName: "One",
+                role: RoleNames.Admin,
+                managerId: null
+            );
+
+            await EnsureUserAsync(
+                userManager,
                 email: "accountant@expenses.com",
                 password: "Accountant123!",
                 userName: "accountant1",
