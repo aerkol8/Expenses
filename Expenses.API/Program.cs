@@ -1,13 +1,23 @@
 using Expenses.API.Data;
 using Expenses.API.Data.Models;
 using Expenses.API.Data.Services;
+using Expenses.API.ErrorHandling;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Serilog;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSerilog((services, loggerConfiguration) =>
+    loggerConfiguration
+        .ReadFrom.Configuration(builder.Configuration)
+        .ReadFrom.Services(services));
+
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -86,6 +96,7 @@ builder.Services.AddScoped<AdminService>();
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
 
 using (var scope = app.Services.CreateScope())
 {
@@ -101,7 +112,6 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseCors("AngularClient");
 
-// S�ra �nemli
 app.UseAuthentication();
 app.UseAuthorization();
 

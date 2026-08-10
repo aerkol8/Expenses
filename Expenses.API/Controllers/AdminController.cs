@@ -1,6 +1,7 @@
 ﻿using Expenses.API.Data.Constants;
 using Expenses.API.Data.Services;
 using Expenses.API.DTOs.ExpenseForms;
+using Expenses.API.DTOs.Reports;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -30,7 +31,7 @@ namespace Expenses.API.Controllers
         }
 
         [HttpGet("expense-forms/{id:int}")]
-        public async Task<ActionResult<AdminExpenseFormResponseDto>>
+        public async Task<ActionResult<AdminExpenseFormDetailResponseDto>>
             GetExpenseById(int id)
         {
             var expenseForm = await _adminService
@@ -45,6 +46,17 @@ namespace Expenses.API.Controllers
             }
 
             return Ok(expenseForm);
+        }
+
+        [HttpGet("reports/expense-summary")]
+        public async Task<ActionResult<AdminExpenseReportResponseDto>>
+            GetExpenseReport(
+                [FromQuery] AdminExpenseReportRequestDto request)
+        {
+            var report = await _adminService
+                .GetExpenseReportAsync(request);
+
+            return Ok(report);
         }
     }
 }

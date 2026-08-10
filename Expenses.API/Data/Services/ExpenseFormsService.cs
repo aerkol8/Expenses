@@ -123,6 +123,7 @@ namespace Expenses.API.Data.Services
                     null,
                     "A manager has not been assigned to this employee.");
             }
+            var now = DateTime.UtcNow;
 
             var expenseForm = new ExpenseForm
             {
@@ -139,7 +140,7 @@ namespace Expenses.API.Data.Services
 
                 ManagerId = employee.ManagerId,
 
-                CreatedAt = DateTime.UtcNow,
+                CreatedAt = now,
 
                 UpdatedAt = null,
 
@@ -158,7 +159,20 @@ namespace Expenses.API.Data.Services
 
                         Amount = item.Amount
                     })
-                    .ToList()
+                    .ToList(),
+
+                ExpenseTransactions = new List<ExpenseTransaction>
+                {
+                    new ExpenseTransaction
+                    {
+                        ActorUserId = employee.Id,
+                        Action = ExpenseAction.Submitted,
+                        OldStatus = null,
+                        NewStatus = ExpenseFormStatus.PendingApproval,
+                        Comment = null,
+                        CreatedAt = now
+                    }
+                }
             };
 
             _context.ExpenseForms.Add(expenseForm);
@@ -194,12 +208,16 @@ namespace Expenses.API.Data.Services
                 expenseForm.Status !=
                     ExpenseFormStatus.PendingApproval &&
                 expenseForm.Status !=
-                    ExpenseFormStatus.ChangeRequested)
+                    ExpenseFormStatus.ChangeRequested
+            )
             {
                 return (
                     null,
                     "Only pending or change-requested expense forms can be edited.");
             }
+
+            var oldStatus = expenseForm.Status;
+            var now = DateTime.UtcNow;
 
             expenseForm.Title = request.Title.Trim();
 
@@ -209,7 +227,7 @@ namespace Expenses.API.Data.Services
                     : request.Description.Trim();
 
             expenseForm.Currency = request.Currency!.Value;
-            expenseForm.UpdatedAt = DateTime.UtcNow;
+            expenseForm.UpdatedAt = now;
             expenseForm.Status =
                 ExpenseFormStatus.PendingApproval;
 
@@ -228,7 +246,17 @@ namespace Expenses.API.Data.Services
                     Amount = item.Amount
                 });
             }
-
+            expenseForm.ExpenseTransactions.Add(
+                new ExpenseTransaction
+                {
+                    ExpenseFormId = expenseForm.Id,
+                    ActorUserId = employeeId,
+                    Action = ExpenseAction.Resubmitted,
+                    OldStatus = oldStatus,
+                    NewStatus = ExpenseFormStatus.PendingApproval,
+                    Comment = null,
+                    CreatedAt = now
+                });
             await _context.SaveChangesAsync();
 
             return (
