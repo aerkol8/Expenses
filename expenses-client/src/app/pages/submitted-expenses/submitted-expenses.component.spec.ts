@@ -10,6 +10,7 @@ import {
 } from '../../models/expense-form';
 import { ExpenseCategory } from '../../models/expense-item';
 import { ExpenseService } from '../../services/expense.service';
+import { NotificationService } from '../../services/notification.service';
 import { SubmittedExpensesPageComponent } from './submitted-expenses.component';
 
 describe('SubmittedExpensesPageComponent', () => {
@@ -45,6 +46,7 @@ describe('SubmittedExpensesPageComponent', () => {
 
   let updatedId: number | null;
   let updatedInput: ExpenseFormInput | null;
+  let successNotification: string | null;
 
   const expenseService = {
     getAll: () => of([pendingExpense, approvedExpense]),
@@ -61,9 +63,17 @@ describe('SubmittedExpensesPageComponent', () => {
     },
   };
 
+  const notificationService = {
+    showSuccess: (message: string) => {
+      successNotification = message;
+    },
+    showError: () => {},
+  };
+
   beforeEach(() => {
     updatedId = null;
     updatedInput = null;
+    successNotification = null;
 
     TestBed.configureTestingModule({
       imports: [SubmittedExpensesPageComponent],
@@ -72,6 +82,10 @@ describe('SubmittedExpensesPageComponent', () => {
         {
           provide: ExpenseService,
           useValue: expenseService,
+        },
+        {
+          provide: NotificationService,
+          useValue: notificationService,
         },
       ],
     }).overrideComponent(SubmittedExpensesPageComponent, {
@@ -124,7 +138,7 @@ describe('SubmittedExpensesPageComponent', () => {
     expect(updatedInput).toEqual(input);
     expect(component.editingExpense).toBeNull();
     expect(component.expenses[0].title).toBe('Updated trip');
-    expect(component.successMessage).toBe(
+    expect(successNotification).toBe(
       'Expense resubmitted successfully.',
     );
   });

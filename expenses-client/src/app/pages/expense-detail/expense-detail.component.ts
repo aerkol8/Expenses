@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectorRef,
@@ -10,15 +11,20 @@ import {
   RouterLink,
 } from '@angular/router';
 import { Observable } from 'rxjs';
-
 import { ExpenseCardComponent } from '../../components/expense-card/expense-card.component';
 import { NavbarComponent } from '../../components/navbar/navbar.component';
-import { ExpenseForm } from '../../models/expense-form';
+import {
+  AdminExpenseTransaction,
+  ExpenseAction,
+  ExpenseForm,
+  ExpenseFormStatus,
+} from '../../models/expense-form';
 import { ExpenseService } from '../../services/expense.service';
 
 type ExpenseDetail = ExpenseForm & {
   employeeName?: string;
   managerName?: string | null;
+  transactions?: AdminExpenseTransaction[];
 };
 
 @Component({
@@ -28,6 +34,7 @@ type ExpenseDetail = ExpenseForm & {
     NavbarComponent,
     ExpenseCardComponent,
     RouterLink,
+    DatePipe,
   ],
   templateUrl: './expense-detail.component.html',
 })
@@ -35,6 +42,21 @@ export class ExpenseDetailPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly expenseService = inject(ExpenseService);
   private readonly changeDetector = inject(ChangeDetectorRef);
+
+  readonly actionLabels: Record<ExpenseAction, string> = {
+    [ExpenseAction.Submitted]: 'Submitted',
+    [ExpenseAction.ChangeRequested]: 'Changes Requested',
+    [ExpenseAction.Resubmitted]: 'Resubmitted',
+    [ExpenseAction.Approved]: 'Approved',
+    [ExpenseAction.MarkedAsPaid]: 'Marked as Paid',
+  };
+
+  readonly statusLabels: Record<ExpenseFormStatus, string> = {
+    [ExpenseFormStatus.PendingApproval]: 'Pending Approval',
+    [ExpenseFormStatus.ChangeRequested]: 'Changes Requested',
+    [ExpenseFormStatus.Approved]: 'Approved',
+    [ExpenseFormStatus.Paid]: 'Paid',
+  };
 
   expense: ExpenseDetail | null = null;
   isLoading = true;

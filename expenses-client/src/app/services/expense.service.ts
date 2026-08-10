@@ -8,6 +8,7 @@ import { Observable } from 'rxjs';
 import {
   AccountantExpenseForm,
   AdminExpenseForm,
+  AdminExpenseFormDetail,
   ExpenseForm,
   ExpenseFormInput,
   ExpenseListFilters,
@@ -120,8 +121,8 @@ export class ExpenseService {
 
   getAdminExpenseById(
     id: number,
-  ): Observable<AdminExpenseForm> {
-    return this.http.get<AdminExpenseForm>(
+  ): Observable<AdminExpenseFormDetail> {
+    return this.http.get<AdminExpenseFormDetail>(
       `${this.adminApiUrl}/expense-forms/${id}`,
     );
   }

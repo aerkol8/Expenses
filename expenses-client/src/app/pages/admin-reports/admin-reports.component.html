@@ -1,0 +1,199 @@
+<app-navbar />
+
+<main>
+  <a routerLink="/admin"> Back to Admin Panel </a>
+
+  <h1>Expense Reports</h1>
+
+  <p>Select a submission date range and currency to generate the report.</p>
+  <form [formGroup]="reportForm" (ngSubmit)="generateReport()">
+    <div>
+      <label for="submission-date-from"> Submission Date From </label>
+
+      <input id="submission-date-from" type="date" formControlName="submissionDateFrom" />
+
+      @if (
+        reportForm.controls.submissionDateFrom.invalid &&
+        reportForm.controls.submissionDateFrom.touched
+      ) {
+        <p role="alert">Submission start date is required.</p>
+      }
+    </div>
+
+    <div>
+      <label for="submission-date-to"> Submission Date To </label>
+
+      <input id="submission-date-to" type="date" formControlName="submissionDateTo" />
+
+      @if (
+        reportForm.controls.submissionDateTo.invalid && reportForm.controls.submissionDateTo.touched
+      ) {
+        <p role="alert">Submission end date is required.</p>
+      }
+    </div>
+
+    <div>
+      <label for="report-currency"> Currency </label>
+
+      <select id="report-currency" formControlName="currency">
+        <option [ngValue]="null">Select currency</option>
+
+        @for (option of currencyOptions; track option.value) {
+          <option [ngValue]="option.value">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+
+      @if (reportForm.controls.currency.invalid && reportForm.controls.currency.touched) {
+        <p role="alert">Currency is required.</p>
+      }
+    </div>
+
+    <button type="submit" [disabled]="isLoading">Generate Report</button>
+  </form>
+
+  @if (isLoading) {
+    <p>Generating report...</p>
+  }
+
+  @if (errorMessage) {
+    <p role="alert">
+      {{ errorMessage }}
+    </p>
+  }
+  @if (report) {
+    <section aria-labelledby="report-summary-heading">
+      <h2 id="report-summary-heading">Report Summary</h2>
+
+      <div class="report-summary">
+        <article class="report-card">
+          <h3>Total Paid Amount</h3>
+
+          <p>
+            {{ report.totalPaidAmount | number: '1.2-2' }}
+            {{ getCurrencyLabel(report.currency) }}
+          </p>
+        </article>
+
+        <article class="report-card">
+          <h3>Total Expense Forms</h3>
+
+          <p>
+            {{ report.totalExpenseForms }}
+          </p>
+        </article>
+
+        <article class="report-card">
+          <h3>Average Processing Time</h3>
+
+          <p>
+            {{ formatDuration(report.averageProcessingHours) }}
+          </p>
+        </article>
+      </div>
+    </section>
+    <section aria-labelledby="employee-paid-heading">
+      <h2 id="employee-paid-heading">Employees by Paid Expense</h2>
+
+      @if (report.employeesByPaidExpense.length === 0) {
+        <p>No employees were found.</p>
+      } @else {
+        <div class="employee-chart">
+          @for (employee of report.employeesByPaidExpense; track employee.employeeId) {
+            <article class="employee-bar-row">
+              <div class="bar-label">
+                <span>{{ employee.employeeName }}</span>
+
+                <strong>
+                  {{ employee.paidAmount | number: '1.2-2' }}
+                  {{ getCurrencyLabel(report.currency) }}
+                </strong>
+              </div>
+
+              <div
+                class="bar-track"
+                role="img"
+                [attr.aria-label]="
+                  employee.employeeName +
+                  ': ' +
+                  employee.paidAmount +
+                  ' ' +
+                  getCurrencyLabel(report.currency)
+                "
+              >
+                <div
+                  class="bar-fill"
+                  [style.width.%]="getEmployeeBarWidth(employee.paidAmount)"
+                ></div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+    <section aria-labelledby="monthly-trend-heading">
+      <h2 id="monthly-trend-heading">Monthly Paid Expenses by Submission Month</h2>
+
+      <div class="monthly-chart">
+        @for (month of report.monthlyPaidTrend; track month.year + '-' + month.month) {
+          <article class="monthly-column">
+            <p>
+              {{ month.paidAmount | number: '1.2-2' }}
+              {{ getCurrencyLabel(report.currency) }}
+            </p>
+
+            <div
+              class="monthly-bar-track"
+              role="img"
+              [attr.aria-label]="
+                getMonthLabel(month.year, month.month) +
+                ': ' +
+                month.paidAmount +
+                ' ' +
+                getCurrencyLabel(report.currency)
+              "
+            >
+              <div
+                class="monthly-bar-fill"
+                [style.height.%]="getMonthlyBarHeight(month.paidAmount)"
+              ></div>
+            </div>
+
+            <strong>
+              {{ getMonthLabel(month.year, month.month) }}
+            </strong>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="workflow-heading">
+      <h2 id="workflow-heading">Workflow Performance</h2>
+
+      <div class="workflow-grid">
+        <article class="report-card">
+          <h3>Average Manager Approval Time</h3>
+
+          <p>
+            {{ formatDuration(report.workflowPerformance.averageManagerApprovalHours) }}
+          </p>
+        </article>
+
+        <article class="report-card">
+          <h3>Average Accountant Payment Time</h3>
+
+          <p>
+            {{ formatDuration(report.workflowPerformance.averageAccountantPaymentHours) }}
+          </p>
+        </article>
+
+        <article class="report-card">
+          <h3>Change Request Rate</h3>
+
+          <p>{{ report.workflowPerformance.changeRequestRate | number: '1.1-1' }}%</p>
+        </article>
+      </div>
+    </section>
+  }
+</main>

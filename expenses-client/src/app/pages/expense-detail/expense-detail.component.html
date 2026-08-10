@@ -2,33 +2,100 @@
 
 <main>
   <h1>Expense Details</h1>
-    <a [routerLink]="backRoute">
-        {{ backLabel }}
-    </a>
-    @if (isLoading) {
-        <p>Loading expense details...</p>
+  <a [routerLink]="backRoute">
+    {{ backLabel }}
+  </a>
+
+  @if (isLoading) {
+    <p>Loading expense details...</p>
+  } @else if (errorMessage) {
+    <p role="alert">
+      {{ errorMessage }}
+    </p>
+  } @else if (expense) {
+    @if (expense.employeeName) {
+      <p>
+        <strong>Employee:</strong>
+        {{ expense.employeeName }}
+      </p>
     }
-   @else if (errorMessage) {
-        <p role="alert">
-        {{ errorMessage }}
-        </p>
-    } 
-    @else if (expense) {
-        @if (expense.employeeName) {
-            <p>
-                <strong>Employee:</strong>
-                {{ expense.employeeName }}
-            </p>
+
+    @if (expense.managerName !== undefined) {
+      <p>
+        <strong>Manager:</strong>
+        {{ expense.managerName ?? 'Not assigned' }}
+      </p>
+    }
+
+    <app-expense-card
+      [expense]="expense"
+      [showDetails]="true"
+    />
+
+    @if (expense.transactions !== undefined) {
+      <section aria-labelledby="expense-history-heading">
+        <h2 id="expense-history-heading">
+          Expense History
+        </h2>
+
+        @if (expense.transactions.length === 0) {
+          <p>No transaction history was recorded.</p>
+        } @else {
+          <ol>
+            @for (
+              transaction of expense.transactions;
+              track transaction.id
+            ) {
+              <li>
+                <p>
+                  <strong>
+                    {{ actionLabels[transaction.action] }}
+                  </strong>
+                </p>
+
+                <p>
+                  <strong>Performed by:</strong>
+                  {{ transaction.actorName }}
+                </p>
+
+                <p>
+                  <strong>Date and time:</strong>
+                  <time [attr.datetime]="transaction.createdAt">
+                    {{
+                      transaction.createdAt
+                        | date: 'dd.MM.yyyy HH:mm'
+                    }}
+                  </time>
+                </p>
+
+                @if (
+                  transaction.oldStatus !== null &&
+                  transaction.newStatus !== null
+                ) {
+                  <p>
+                    <strong>Status:</strong>
+                    {{ statusLabels[transaction.oldStatus] }}
+                    &rarr;
+                    {{ statusLabels[transaction.newStatus] }}
+                  </p>
+                } @else if (transaction.newStatus !== null) {
+                  <p>
+                    <strong>Status:</strong>
+                    {{ statusLabels[transaction.newStatus] }}
+                  </p>
+                }
+
+                @if (transaction.comment) {
+                  <p>
+                    <strong>Comment:</strong>
+                    {{ transaction.comment }}
+                  </p>
+                }
+              </li>
+            }
+          </ol>
         }
-        @if (expense.managerName !== undefined) {
-            <p>
-                <strong>Manager:</strong>
-                {{ expense.managerName ?? 'Not assigned' }}
-            </p>
-        }
-        <app-expense-card
-            [expense]="expense"
-            [showDetails]="true"
-        />
+      </section>
+    }
   }
 </main>

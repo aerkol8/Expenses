@@ -6,10 +6,10 @@ import { SubmittedExpensesPageComponent } from './pages/submitted-expenses/submi
 import { ManagerPageComponent } from './pages/manager/manager.component';
 import { AccountantPageComponent } from './pages/accountant/accountant.component';
 import { AdminPageComponent } from './pages/admin/admin.component';
+import { AdminReportsPageComponent } from './pages/admin-reports/admin-reports.component';
 import { ExpenseDetailPageComponent } from './pages/expense-detail/expense-detail.component';
 import { authGuard } from './guards/auth.guard';
 import { homeRedirect, roleGuard } from './guards/role.guard';
-
 
 export const routes: Routes = [
   {
@@ -72,6 +72,12 @@ export const routes: Routes = [
     component: AccountantPageComponent,
     canActivate: [authGuard, roleGuard],
     data: { roles: [USER_ROLES.accountant] },
+  },
+  {
+    path: 'admin/reports',
+    component: AdminReportsPageComponent,
+    canActivate: [authGuard, roleGuard],
+    data: { roles: [USER_ROLES.admin] },
   },
   {
     path: 'admin/expense-forms/:id',

@@ -14,6 +14,7 @@ import {
   ExpenseFormInput,
 } from '../../models/expense-form';
 import { ExpenseService } from '../../services/expense.service';
+import { NotificationService } from '../../services/notification.service';
 
 @Component({
   selector: 'app-employee',
@@ -28,12 +29,11 @@ import { ExpenseService } from '../../services/expense.service';
 })
 export class EmployeePageComponent {
   private readonly expenseService = inject(ExpenseService);
+  private readonly notificationService = inject(NotificationService);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
   createdExpense: ExpenseForm | null = null;
   isSaving = false;
-  successMessage = '';
-  errorMessage = '';
 
   createExpense(expenseForm: ExpenseFormInput): void {
     if (this.isSaving) {
@@ -41,20 +41,21 @@ export class EmployeePageComponent {
     }
 
     this.isSaving = true;
-    this.successMessage = '';
-    this.errorMessage = '';
 
     this.expenseService.create(expenseForm).subscribe({
       next: (createdExpense) => {
         this.createdExpense = createdExpense;
         this.isSaving = false;
-        this.successMessage =
-          'Expense created successfully.';
+        this.notificationService.showSuccess(
+          'Expense created successfully.',
+        );
         this.changeDetector.markForCheck();
       },
       error: (error: HttpErrorResponse) => {
         this.isSaving = false;
-        this.errorMessage = this.getErrorMessage(error);
+        this.notificationService.showError(
+          this.getErrorMessage(error),
+        );
         this.changeDetector.markForCheck();
       },
     });

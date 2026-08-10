@@ -13,15 +13,14 @@ import {
 import { RouterLink } from '@angular/router';
 
 import { ExpenseCardComponent } from '../../components/expense-card/expense-card.component';
+import { ExpenseListFiltersComponent } from '../../components/expense-list-filters/expense-list-filters.component';
 import { NavbarComponent } from '../../components/navbar/navbar.component';
 import {
   ExpenseListFilters,
   ManagerExpenseForm,
 } from '../../models/expense-form';
 import { ExpenseService } from '../../services/expense.service';
-import {
-  ExpenseListFiltersComponent,
-} from '../../components/expense-list-filters/expense-list-filters.component';
+import { NotificationService } from '../../services/notification.service';
 
 @Component({
   selector: 'app-manager',
@@ -32,18 +31,18 @@ import {
     ExpenseListFiltersComponent,
     ReactiveFormsModule,
     RouterLink,
-],
+  ],
   templateUrl: './manager.component.html',
 })
 export class ManagerPageComponent implements OnInit {
   private readonly expenseService = inject(ExpenseService);
+  private readonly notificationService = inject(NotificationService);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly formBuilder = inject(FormBuilder);
 
   expenses: ManagerExpenseForm[] = [];
   isLoading = true;
   errorMessage = '';
-  successMessage = '';
   processingExpenseId: number | null = null;
   changeRequestExpenseId: number | null = null;
 
@@ -68,7 +67,6 @@ export class ManagerPageComponent implements OnInit {
     }
 
     this.processingExpenseId = expenseId;
-    this.successMessage = '';
     this.errorMessage = '';
 
     this.expenseService.approveExpenseByManager(expenseId).subscribe({
@@ -78,14 +76,18 @@ export class ManagerPageComponent implements OnInit {
         );
 
         this.processingExpenseId = null;
-        this.successMessage = response.message;
+        this.notificationService.showSuccess(
+          response.message,
+        );
         this.changeDetector.markForCheck();
       },
       error: (error: HttpErrorResponse) => {
         this.processingExpenseId = null;
-        this.errorMessage = this.getErrorMessage(
-          error,
-          'An error occurred while approving the expense.',
+        this.notificationService.showError(
+          this.getErrorMessage(
+            error,
+            'An error occurred while approving the expense.',
+          ),
         );
         this.changeDetector.markForCheck();
       },
@@ -99,7 +101,6 @@ export class ManagerPageComponent implements OnInit {
 
     this.changeRequestExpenseId = expenseId;
     this.changeRequestForm.reset();
-    this.successMessage = '';
     this.errorMessage = '';
   }
 
@@ -111,7 +112,7 @@ export class ManagerPageComponent implements OnInit {
     this.changeRequestExpenseId = null;
     this.changeRequestForm.reset();
   }
-  
+
   requestChanges(): void {
     if (
       this.changeRequestExpenseId === null ||
@@ -133,7 +134,6 @@ export class ManagerPageComponent implements OnInit {
     const reason = reasonControl.value;
 
     this.processingExpenseId = expenseId;
-    this.successMessage = '';
     this.errorMessage = '';
 
     this.expenseService
@@ -147,14 +147,18 @@ export class ManagerPageComponent implements OnInit {
           this.processingExpenseId = null;
           this.changeRequestExpenseId = null;
           this.changeRequestForm.reset();
-          this.successMessage = response.message;
+          this.notificationService.showSuccess(
+            response.message,
+          );
           this.changeDetector.markForCheck();
         },
         error: (error: HttpErrorResponse) => {
           this.processingExpenseId = null;
-          this.errorMessage = this.getErrorMessage(
-            error,
-            'An error occurred while requesting changes.',
+          this.notificationService.showError(
+            this.getErrorMessage(
+              error,
+              'An error occurred while requesting changes.',
+            ),
           );
           this.changeDetector.markForCheck();
         },
@@ -167,7 +171,6 @@ export class ManagerPageComponent implements OnInit {
 
     this.changeRequestExpenseId = null;
     this.changeRequestForm.reset();
-    this.successMessage = '';
 
     this.loadExpensesAwaitingApproval(filters);
   }
@@ -175,24 +178,24 @@ export class ManagerPageComponent implements OnInit {
   private loadExpensesAwaitingApproval(
     filters: ExpenseListFilters = {},
   ): void {
-      this.isLoading = true;
-      this.errorMessage = '';
+    this.isLoading = true;
+    this.errorMessage = '';
 
-      this.expenseService.getExpensesAwaitingApproval(filters).subscribe({
-        next: (expenses) => {
-          this.expenses = expenses;
-          this.isLoading = false;
-          this.changeDetector.markForCheck();
-        },
-        error: (error: HttpErrorResponse) => {
-          this.isLoading = false;
-          this.errorMessage = this.getErrorMessage(
-            error,
-            'An error occurred while loading expenses awaiting approval.',
-          );
-          this.changeDetector.markForCheck();
-        },
-      });
+    this.expenseService.getExpensesAwaitingApproval(filters).subscribe({
+      next: (expenses) => {
+        this.expenses = expenses;
+        this.isLoading = false;
+        this.changeDetector.markForCheck();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.isLoading = false;
+        this.errorMessage = this.getErrorMessage(
+          error,
+          'An error occurred while loading expenses awaiting approval.',
+        );
+        this.changeDetector.markForCheck();
+      },
+    });
   }
 
   private getErrorMessage(

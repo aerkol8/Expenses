@@ -7,31 +7,35 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { ExpenseCardComponent } from '../../components/expense-card/expense-card.component';
+import { ExpenseListFiltersComponent } from '../../components/expense-list-filters/expense-list-filters.component';
 import { NavbarComponent } from '../../components/navbar/navbar.component';
 import {
   AccountantExpenseForm,
   ExpenseListFilters,
 } from '../../models/expense-form';
 import { ExpenseService } from '../../services/expense.service';
-import { ExpenseCardComponent } from '../../components/expense-card/expense-card.component';
-import {
-  ExpenseListFiltersComponent,
-} from '../../components/expense-list-filters/expense-list-filters.component';
+import { NotificationService } from '../../services/notification.service';
 
 @Component({
   selector: 'app-accountant',
   standalone: true,
-  imports: [NavbarComponent, ExpenseCardComponent, RouterLink, ExpenseListFiltersComponent],
+  imports: [
+    NavbarComponent,
+    ExpenseCardComponent,
+    ExpenseListFiltersComponent,
+    RouterLink,
+  ],
   templateUrl: './accountant.component.html',
 })
 export class AccountantPageComponent implements OnInit {
   private readonly expenseService = inject(ExpenseService);
+  private readonly notificationService = inject(NotificationService);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
   expenses: AccountantExpenseForm[] = [];
   isLoading = true;
   errorMessage = '';
-  successMessage = '';
   processingExpenseId: number | null = null;
 
   ngOnInit(): void {
@@ -44,7 +48,6 @@ export class AccountantPageComponent implements OnInit {
     }
 
     this.processingExpenseId = expenseId;
-    this.successMessage = '';
     this.errorMessage = '';
 
     this.expenseService.markExpenseAsPaid(expenseId).subscribe({
@@ -54,14 +57,18 @@ export class AccountantPageComponent implements OnInit {
         );
 
         this.processingExpenseId = null;
-        this.successMessage = response.message;
+        this.notificationService.showSuccess(
+          response.message,
+        );
         this.changeDetector.markForCheck();
       },
       error: (error: HttpErrorResponse) => {
         this.processingExpenseId = null;
-        this.errorMessage = this.getErrorMessage(
-          error,
-          'An error occurred while marking the expense as paid.',
+        this.notificationService.showError(
+          this.getErrorMessage(
+            error,
+            'An error occurred while marking the expense as paid.',
+          ),
         );
         this.changeDetector.markForCheck();
       },
@@ -72,7 +79,6 @@ export class AccountantPageComponent implements OnInit {
       return;
     }
 
-    this.successMessage = '';
     this.loadExpensesAwaitingPayment(filters);
   }
 

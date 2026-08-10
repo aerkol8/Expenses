@@ -23,18 +23,6 @@
     <p>Submitting expense form...</p>
   }
 
-  @if (successMessage) {
-    <p role="status">
-      {{ successMessage }}
-    </p>
-  }
-
-  @if (errorMessage) {
-    <p role="alert">
-      {{ errorMessage }}
-    </p>
-  }
-
   @if (createdExpense) {
     <section>
       <h2>Created Expense Form</h2>

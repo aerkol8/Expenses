@@ -18,6 +18,7 @@ import {
   ExpenseListFilters,
 } from '../../models/expense-form';
 import { ExpenseService } from '../../services/expense.service';
+import { NotificationService } from '../../services/notification.service';
 
 @Component({
   selector: 'app-submitted-expenses',
@@ -32,13 +33,13 @@ import { ExpenseService } from '../../services/expense.service';
 })
 export class SubmittedExpensesPageComponent implements OnInit {
   private readonly expenseService = inject(ExpenseService);
+  private readonly notificationService = inject(NotificationService);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
   expenses: ExpenseForm[] = [];
   editingExpense: ExpenseForm | null = null;
   isLoading = true;
   isSaving = false;
-  successMessage = '';
   errorMessage = '';
 
   ngOnInit(): void {
@@ -58,7 +59,6 @@ export class SubmittedExpensesPageComponent implements OnInit {
     }
 
     this.editingExpense = expense;
-    this.successMessage = '';
     this.errorMessage = '';
   }
 
@@ -79,7 +79,6 @@ export class SubmittedExpensesPageComponent implements OnInit {
     const expenseId = this.editingExpense.id;
 
     this.isSaving = true;
-    this.successMessage = '';
     this.errorMessage = '';
 
     this.expenseService.update(expenseId, expenseForm).subscribe({
@@ -91,13 +90,16 @@ export class SubmittedExpensesPageComponent implements OnInit {
         );
         this.editingExpense = null;
         this.isSaving = false;
-        this.successMessage =
-          'Expense resubmitted successfully.';
+        this.notificationService.showSuccess(
+          'Expense resubmitted successfully.',
+        );
         this.changeDetector.markForCheck();
       },
       error: (error: HttpErrorResponse) => {
         this.isSaving = false;
-        this.errorMessage = this.getErrorMessage(error);
+        this.notificationService.showError(
+          this.getErrorMessage(error),
+        );
         this.changeDetector.markForCheck();
       },
     });
@@ -128,7 +130,6 @@ export class SubmittedExpensesPageComponent implements OnInit {
     }
 
     this.editingExpense = null;
-    this.successMessage = '';
     this.loadExpenses(filters);
   }
 

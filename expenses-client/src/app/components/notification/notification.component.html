@@ -1,0 +1,22 @@
+@if (notificationService.notification(); as notification) {
+  <div
+    class="notification"
+    [class.notification--success]="notification.type === 'success'"
+    [class.notification--error]="notification.type === 'error'"
+    [attr.role]="notification.type === 'error' ? 'alert' : 'status'"
+    aria-atomic="true"
+  >
+    <span class="notification__message">
+      {{ notification.message }}
+    </span>
+
+    <button
+      type="button"
+      class="notification__close"
+      aria-label="Dismiss notification"
+      (click)="notificationService.clear()"
+    >
+      &times;
+    </button>
+  </div>
+}

@@ -18,6 +18,13 @@ export enum ExpenseFormStatus {
   Approved = 3,
   Paid = 4,
 }
+export enum ExpenseAction {
+  Submitted = 1,
+  ChangeRequested = 2,
+  Resubmitted = 3,
+  Approved = 4,
+  MarkedAsPaid = 5,
+}
 
 export interface ExpenseForm {
   id: number;
@@ -48,6 +55,22 @@ export interface AccountantExpenseForm extends ExpenseForm {
 export interface AdminExpenseForm extends ExpenseForm {
   employeeName: string;
   managerName: string | null;
+}
+
+export interface AdminExpenseTransaction {
+  id: number;
+  actorUserId: string;
+  actorName: string;
+  action: ExpenseAction;
+  oldStatus: ExpenseFormStatus | null;
+  newStatus: ExpenseFormStatus | null;
+  comment: string | null;
+  createdAt: string;
+}
+
+export interface AdminExpenseFormDetail
+  extends AdminExpenseForm {
+  transactions: AdminExpenseTransaction[];
 }
 
 export interface RequestExpenseChangesInput {

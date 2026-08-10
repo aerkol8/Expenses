@@ -3,10 +3,9 @@
 <main>
   <h1>Admin Panel</h1>
   <p>View all expense forms in the system.</p>
-  <app-expense-list-filters
-    [showStatusFilter]="true"
-    (filtersApplied)="applyFilters($event)"
-  />
+  <button type="button" routerLink="/admin/reports">Expense Reports</button>
+
+  <app-expense-list-filters [showStatusFilter]="true" (filtersApplied)="applyFilters($event)" />
 
   @if (isLoading) {
     <p>Loading expenses...</p>
@@ -30,14 +29,7 @@
 
           <app-expense-card [expense]="expense" />
 
-          <a
-            [routerLink]="[
-              '/admin/expense-forms',
-              expense.id
-            ]"
-          >
-            View Details
-          </a>
+          <a [routerLink]="['/admin/expense-forms', expense.id]"> View Details </a>
         </div>
       }
     </section>
