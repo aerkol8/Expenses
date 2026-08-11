@@ -1,0 +1,59 @@
+bn:host {
+  display: block;
+  margin: 1.5rem 0;
+}
+
+fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background-color: var(--color-surface);
+  box-shadow: var(--page-shadow);
+}
+
+legend {
+  padding: 0 0.4rem;
+  color: #245d86;
+  font-weight: 700;
+}
+
+fieldset > div {
+  display: grid;
+  gap: 0.35rem;
+}
+
+label {
+  color: #244c69;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+input,
+select {
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.55rem 0.65rem;
+}
+
+small {
+  grid-column: 1 / -1;
+  color: var(--color-danger);
+}
+
+button {
+  align-self: end;
+}
+
+@media (max-width: 520px) {
+  fieldset {
+    grid-template-columns: 1fr;
+  }
+
+  button {
+    width: 100%;
+  }
+}

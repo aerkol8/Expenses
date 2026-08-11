@@ -1,8 +1,8 @@
 :host {
   display: block;
   min-height: 100vh;
-  background: #f4f7fb;
-  color: #172033;
+  background: var(--color-background);
+  color: var(--color-text);
 }
 
 :host,
@@ -19,7 +19,7 @@ main {
 main > a {
   display: inline-block;
   margin-bottom: 16px;
-  color: #3157c8;
+  color: var(--color-primary-dark);
   font-weight: 600;
   text-decoration: none;
 }
@@ -44,10 +44,10 @@ form {
   align-items: start;
   margin-top: 24px;
   padding: 24px;
-  border: 1px solid #dce3ef;
+  border: 1px solid var(--color-border);
   border-radius: 14px;
-  background: #ffffff;
-  box-shadow: 0 8px 24px rgb(30 55 90 / 8%);
+  background: var(--color-surface);
+  box-shadow: var(--page-shadow);
 }
 
 label {
@@ -61,9 +61,9 @@ select {
   width: 100%;
   min-height: 42px;
   padding: 8px 10px;
-  border: 1px solid #b9c5d8;
+  border: 1px solid #9fc9e6;
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--color-surface);
   color: inherit;
 }
 
@@ -73,10 +73,14 @@ button {
   padding: 9px 18px;
   border: 0;
   border-radius: 8px;
-  background: #3157c8;
+  background: var(--color-primary);
   color: #ffffff;
   font-weight: 700;
   cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--color-primary-dark);
 }
 
 button:disabled {
@@ -85,16 +89,16 @@ button:disabled {
 }
 
 [role='alert'] {
-  color: #a61b1b;
+  color: var(--color-danger);
 }
 
 main > section {
   margin-top: 28px;
   padding: 24px;
-  border: 1px solid #dce3ef;
+  border: 1px solid var(--color-border);
   border-radius: 14px;
-  background: #ffffff;
-  box-shadow: 0 8px 24px rgb(30 55 90 / 8%);
+  background: var(--color-surface);
+  box-shadow: var(--page-shadow);
 }
 
 .report-summary,
@@ -106,9 +110,9 @@ main > section {
 
 .report-card {
   padding: 20px;
-  border: 1px solid #d9e1ee;
+  border: 1px solid #d5e8f5;
   border-radius: 12px;
-  background: #f8faff;
+  background: var(--color-surface-soft);
 }
 
 .report-card h3 {
@@ -119,7 +123,7 @@ main > section {
 
 .report-card p {
   margin: 0;
-  color: #172033;
+  color: var(--color-text);
   font-size: 1.45rem;
   font-weight: 800;
 }
@@ -151,7 +155,7 @@ main > section {
 .bar-fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #3157c8, #6d8df0);
+  background: linear-gradient(90deg, #287db6, #73b6df);
   transition: width 250ms ease;
 }
 

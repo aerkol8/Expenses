@@ -1,10 +1,4 @@
-import {
-  Component,
-  EventEmitter,
-  inject,
-  Input,
-  Output,
-} from '@angular/core';
+import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -13,25 +7,14 @@ import {
   ValidatorFn,
 } from '@angular/forms';
 
-import {
-  ExpenseFormStatus,
-  ExpenseListFilters,
-} from '../../models/expense-form';
+import { ExpenseFormStatus, ExpenseListFilters } from '../../models/expense-form';
 import { ExpenseCategory } from '../../models/expense-item';
 
-const dateRangeValidator: ValidatorFn = (
-  control: AbstractControl,
-): ValidationErrors | null => {
-  const expenseDateFrom =
-    control.get('expenseDateFrom')?.value;
-  const expenseDateTo =
-    control.get('expenseDateTo')?.value;
+const dateRangeValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const expenseDateFrom = control.get('expenseDateFrom')?.value;
+  const expenseDateTo = control.get('expenseDateTo')?.value;
 
-  if (
-    expenseDateFrom &&
-    expenseDateTo &&
-    expenseDateFrom > expenseDateTo
-  ) {
+  if (expenseDateFrom && expenseDateTo && expenseDateFrom > expenseDateTo) {
     return { invalidDateRange: true };
   }
 
@@ -43,6 +26,7 @@ const dateRangeValidator: ValidatorFn = (
   standalone: true,
   imports: [ReactiveFormsModule],
   templateUrl: './expense-list-filters.component.html',
+  styleUrl: './expense-list-filters.component.css',
 })
 export class ExpenseListFiltersComponent {
   private readonly formBuilder = inject(FormBuilder);
@@ -70,8 +54,7 @@ export class ExpenseListFiltersComponent {
   ];
 
   @Output()
-  readonly filtersApplied =
-    new EventEmitter<ExpenseListFilters>();
+  readonly filtersApplied = new EventEmitter<ExpenseListFilters>();
 
   readonly categories = [
     { value: ExpenseCategory.Taxi, label: 'Taxi' },
@@ -90,25 +73,21 @@ export class ExpenseListFiltersComponent {
 
   readonly filterForm = this.formBuilder.group(
     {
-        searchTerm: this.formBuilder.nonNullable.control(''),
-        category:
-        this.formBuilder.control<ExpenseCategory | null>(null),
-        expenseDateFrom:
-        this.formBuilder.nonNullable.control(''),
-        expenseDateTo:
-        this.formBuilder.nonNullable.control(''),
-        status:
-        this.formBuilder.control<ExpenseFormStatus | null>(null),
+      searchTerm: this.formBuilder.nonNullable.control(''),
+      category: this.formBuilder.control<ExpenseCategory | null>(null),
+      expenseDateFrom: this.formBuilder.nonNullable.control(''),
+      expenseDateTo: this.formBuilder.nonNullable.control(''),
+      status: this.formBuilder.control<ExpenseFormStatus | null>(null),
     },
     {
-        validators: dateRangeValidator,
+      validators: dateRangeValidator,
     },
-    );
+  );
 
   applyFilters(): void {
     if (this.filterForm.invalid) {
-        this.filterForm.markAllAsTouched();
-        return;
+      this.filterForm.markAllAsTouched();
+      return;
     }
     const values = this.filterForm.getRawValue();
     const searchTerm = values.searchTerm.trim();
@@ -118,8 +97,7 @@ export class ExpenseListFiltersComponent {
       category: values.category ?? undefined,
       expenseDateFrom: values.expenseDateFrom || undefined,
       expenseDateTo: values.expenseDateTo || undefined,
-      status: this.showStatusFilter ? values.status ?? undefined : undefined,
-
+      status: this.showStatusFilter ? (values.status ?? undefined) : undefined,
     });
   }
 

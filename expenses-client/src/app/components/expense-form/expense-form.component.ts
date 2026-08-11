@@ -19,15 +19,9 @@ import {
 
 import { DecimalPipe } from '@angular/common';
 
-import {
-  CurrencyType,
-  ExpenseFormInput,
-} from '../../models/expense-form';
+import { CurrencyType, ExpenseFormInput } from '../../models/expense-form';
 
-import {
-  ExpenseCategory,
-  ExpenseItemInput,
-} from '../../models/expense-item';
+import { ExpenseCategory, ExpenseItemInput } from '../../models/expense-item';
 
 const MAXIMUM_EXPENSE_FORM_TOTAL = 5000;
 const CENTS_PER_UNIT = 100;
@@ -41,25 +35,20 @@ function calculateTotalAmount(value: unknown): number {
     return 0;
   }
 
-  const totalInCents = value.reduce(
-    (total: number, item: ExpenseAmountValue) => {
-      const amount = Number(item?.amount);
+  const totalInCents = value.reduce((total: number, item: ExpenseAmountValue) => {
+    const amount = Number(item?.amount);
 
-      if (!Number.isFinite(amount)) {
-        return total;
-      }
+    if (!Number.isFinite(amount)) {
+      return total;
+    }
 
-      return total + Math.round(amount * CENTS_PER_UNIT);
-    },
-    0,
-  );
+    return total + Math.round(amount * CENTS_PER_UNIT);
+  }, 0);
 
   return totalInCents / CENTS_PER_UNIT;
 }
 
-function maximumTotalAmountValidator(
-  maximum: number,
-): ValidatorFn {
+function maximumTotalAmountValidator(maximum: number): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     const totalAmount = calculateTotalAmount(control.value);
 
@@ -83,24 +72,21 @@ function getTodayValue(): string {
   return `${year}-${month}-${day}`;
 }
 
-function notFutureDateValidator(
-  control: AbstractControl,
-): ValidationErrors | null {
+function notFutureDateValidator(control: AbstractControl): ValidationErrors | null {
   const selectedDate = control.value as string;
 
   if (!selectedDate) {
     return null;
   }
 
-  return selectedDate > getTodayValue()
-    ? { futureDate: true }
-    : null;
+  return selectedDate > getTodayValue() ? { futureDate: true } : null;
 }
 
 @Component({
   selector: 'app-expense-form',
   imports: [DecimalPipe, ReactiveFormsModule],
   templateUrl: './expense-form.component.html',
+  styleUrl: './expense-form.component.css',
 })
 export class ExpenseFormComponent implements OnChanges {
   private readonly formBuilder = inject(FormBuilder);
@@ -109,12 +95,10 @@ export class ExpenseFormComponent implements OnChanges {
   @Input() initialValue: ExpenseFormInput | null = null;
   @Input() submitButtonText = 'Submit Expense Form';
 
-  @Output() readonly formSubmitted =
-    new EventEmitter<ExpenseFormInput>();
+  @Output() readonly formSubmitted = new EventEmitter<ExpenseFormInput>();
 
   readonly maxExpenseDate = getTodayValue();
-  readonly maximumExpenseFormTotal =
-    MAXIMUM_EXPENSE_FORM_TOTAL;
+  readonly maximumExpenseFormTotal = MAXIMUM_EXPENSE_FORM_TOTAL;
 
   readonly currencies = [
     { value: CurrencyType.TRY, label: 'TRY' },
@@ -140,28 +124,12 @@ export class ExpenseFormComponent implements OnChanges {
   ];
 
   readonly form = this.formBuilder.nonNullable.group({
-    title: [
-      '',
-      [
-        Validators.required,
-        Validators.maxLength(150),
-      ],
-    ],
-    description: [
-      '',
-      Validators.maxLength(1000),
-    ],
-    currency: [
-      CurrencyType.TRY,
-      Validators.required,
-    ],
+    title: ['', [Validators.required, Validators.maxLength(150)]],
+    description: ['', Validators.maxLength(1000)],
+    currency: [CurrencyType.TRY, Validators.required],
     expenseItems: this.formBuilder.array(
       [this.createExpenseItemGroup()],
-      [
-        maximumTotalAmountValidator(
-          MAXIMUM_EXPENSE_FORM_TOTAL,
-        ),
-      ],
+      [maximumTotalAmountValidator(MAXIMUM_EXPENSE_FORM_TOTAL)],
     ),
   });
 
@@ -170,25 +138,19 @@ export class ExpenseFormComponent implements OnChanges {
   }
 
   get totalAmount(): number {
-    return calculateTotalAmount(
-      this.expenseItems.getRawValue(),
-    );
+    return calculateTotalAmount(this.expenseItems.getRawValue());
   }
 
   get selectedCurrencyCode(): string {
     const selectedCurrency = this.currencies.find(
-      (currency) =>
-        currency.value === this.form.controls.currency.value,
+      (currency) => currency.value === this.form.controls.currency.value,
     );
 
     return selectedCurrency?.label ?? 'TRY';
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (
-      changes['initialValue'] &&
-      this.initialValue
-    ) {
+    if (changes['initialValue'] && this.initialValue) {
       this.populateForm(this.initialValue);
     }
   }
@@ -198,16 +160,11 @@ export class ExpenseFormComponent implements OnChanges {
       return;
     }
 
-    this.expenseItems.push(
-      this.createExpenseItemGroup(),
-    );
+    this.expenseItems.push(this.createExpenseItemGroup());
   }
 
   removeExpenseItem(index: number): void {
-    if (
-      this.isSubmitting ||
-      this.expenseItems.length <= 1
-    ) {
+    if (this.isSubmitting || this.expenseItems.length <= 1) {
       return;
     }
 
@@ -242,22 +199,15 @@ export class ExpenseFormComponent implements OnChanges {
 
   private populateForm(value: ExpenseFormInput): void {
     this.form.controls.title.setValue(value.title);
-    this.form.controls.description.setValue(
-      value.description ?? '',
-    );
+    this.form.controls.description.setValue(value.description ?? '');
     this.form.controls.currency.setValue(value.currency);
 
     this.expenseItems.clear({ emitEvent: false });
 
-    const items = value.expenseItems.length > 0
-      ? value.expenseItems
-      : [undefined];
+    const items = value.expenseItems.length > 0 ? value.expenseItems : [undefined];
 
     for (const item of items) {
-      this.expenseItems.push(
-        this.createExpenseItemGroup(item),
-        { emitEvent: false },
-      );
+      this.expenseItems.push(this.createExpenseItemGroup(item), { emitEvent: false });
     }
 
     this.expenseItems.updateValueAndValidity();
@@ -267,31 +217,15 @@ export class ExpenseFormComponent implements OnChanges {
 
   private createExpenseItemGroup(item?: ExpenseItemInput) {
     return this.formBuilder.nonNullable.group({
-      category: [
-        item?.category ?? ExpenseCategory.Other,
-        Validators.required,
-      ],
+      category: [item?.category ?? ExpenseCategory.Other, Validators.required],
       expenseDate: [
         item?.expenseDate.slice(0, 10) ?? '',
-        [
-          Validators.required,
-          notFutureDateValidator,
-        ],
+        [Validators.required, notFutureDateValidator],
       ],
-      description: [
-        item?.description ?? '',
-        [
-          Validators.required,
-          Validators.maxLength(500),
-        ],
-      ],
+      description: [item?.description ?? '', [Validators.required, Validators.maxLength(500)]],
       amount: [
         item?.amount ?? 0,
-        [
-          Validators.required,
-          Validators.min(0.01),
-          Validators.max(5000),
-        ],
+        [Validators.required, Validators.min(0.01), Validators.max(5000)],
       ],
     });
   }

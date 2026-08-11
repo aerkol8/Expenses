@@ -2,56 +2,28 @@
   <div>
     <label for="expense-title">Title</label>
 
-    <input
-      id="expense-title"
-      type="text"
-      formControlName="title"
-    />
+    <input id="expense-title" type="text" formControlName="title" />
 
-    @if (
-      form.controls.title.touched &&
-      form.controls.title.invalid
-    ) {
-      <small>
-        Title is required and must be at most 150 characters.
-      </small>
+    @if (form.controls.title.touched && form.controls.title.invalid) {
+      <small> Title is required and must be at most 150 characters. </small>
     }
   </div>
 
   <div>
-    <label for="expense-description">
-      Form Description
-    </label>
+    <label for="expense-description"> Form Description </label>
 
-    <textarea
-      id="expense-description"
-      formControlName="description"
-      rows="3"
-    ></textarea>
+    <textarea id="expense-description" formControlName="description" rows="3"></textarea>
 
-    @if (
-      form.controls.description.touched &&
-      form.controls.description.invalid
-    ) {
-      <small>
-        Description must be at most 1000 characters.
-      </small>
+    @if (form.controls.description.touched && form.controls.description.invalid) {
+      <small> Description must be at most 1000 characters. </small>
     }
   </div>
 
   <div>
-    <label for="expense-currency">
-      Currency
-    </label>
+    <label for="expense-currency"> Currency </label>
 
-    <select
-      id="expense-currency"
-      formControlName="currency"
-    >
-      @for (
-        currency of currencies;
-        track currency.value
-      ) {
+    <select id="expense-currency" formControlName="currency">
+      @for (currency of currencies; track currency.value) {
         <option [ngValue]="currency.value">
           {{ currency.label }}
         </option>
@@ -60,29 +32,15 @@
   </div>
 
   <div formArrayName="expenseItems">
-    @for (
-      itemGroup of expenseItems.controls;
-      track itemGroup;
-      let index = $index
-    ) {
+    @for (itemGroup of expenseItems.controls; track itemGroup; let index = $index) {
       <fieldset [formGroupName]="index">
-        <legend>
-          Expense Item {{ index + 1 }}
-        </legend>
+        <legend>Expense Item {{ index + 1 }}</legend>
 
         <div>
-          <label [for]="'expense-category-' + index">
-            Category
-          </label>
+          <label [for]="'expense-category-' + index"> Category </label>
 
-          <select
-            [id]="'expense-category-' + index"
-            formControlName="category"
-          >
-            @for (
-              category of categories;
-              track category.value
-            ) {
+          <select [id]="'expense-category-' + index" formControlName="category">
+            @for (category of categories; track category.value) {
               <option [ngValue]="category.value">
                 {{ category.label }}
               </option>
@@ -91,9 +49,7 @@
         </div>
 
         <div>
-          <label [for]="'expense-date-' + index">
-            Expense Date
-          </label>
+          <label [for]="'expense-date-' + index"> Expense Date </label>
 
           <input
             [id]="'expense-date-' + index"
@@ -113,38 +69,22 @@
             itemGroup.controls.expenseDate.touched &&
             itemGroup.controls.expenseDate.hasError('futureDate')
           ) {
-            <small>
-              Expense date cannot be in the future.
-            </small>
+            <small> Expense date cannot be in the future. </small>
           }
         </div>
 
         <div>
-          <label [for]="'item-description-' + index">
-            Expense Description
-          </label>
+          <label [for]="'item-description-' + index"> Expense Description </label>
 
-          <input
-            [id]="'item-description-' + index"
-            type="text"
-            formControlName="description"
-          />
+          <input [id]="'item-description-' + index" type="text" formControlName="description" />
 
-          @if (
-            itemGroup.controls.description.touched &&
-            itemGroup.controls.description.invalid
-          ) {
-            <small>
-              Expense description is required and must be at most
-              500 characters.
-            </small>
+          @if (itemGroup.controls.description.touched && itemGroup.controls.description.invalid) {
+            <small> Expense description is required and must be at most 500 characters. </small>
           }
         </div>
 
         <div>
-          <label [for]="'expense-amount-' + index">
-            Amount
-          </label>
+          <label [for]="'expense-amount-' + index"> Amount </label>
 
           <input
             [id]="'expense-amount-' + index"
@@ -155,22 +95,13 @@
             formControlName="amount"
           />
 
-          @if (
-            itemGroup.controls.amount.touched &&
-            itemGroup.controls.amount.invalid
-          ) {
-            <small>
-              Amount must be between 0.01 and 5000.
-            </small>
+          @if (itemGroup.controls.amount.touched && itemGroup.controls.amount.invalid) {
+            <small> Amount must be between 0.01 and 5000. </small>
           }
         </div>
 
         @if (expenseItems.length > 1) {
-          <button
-            type="button"
-            [disabled]="isSubmitting"
-            (click)="removeExpenseItem(index)"
-          >
+          <button type="button" [disabled]="isSubmitting" (click)="removeExpenseItem(index)">
             Remove Expense Item
           </button>
         }
@@ -192,22 +123,11 @@
     </p>
   }
 
-  <button
-    type="button"
-    [disabled]="isSubmitting"
-    (click)="addExpenseItem()"
-  >
+  <button type="button" [disabled]="isSubmitting" (click)="addExpenseItem()">
     Add Expense Item
   </button>
 
-  <button
-    type="submit"
-    [disabled]="isSubmitting"
-  >
-    {{
-      isSubmitting
-        ? 'Saving...'
-        : submitButtonText
-    }}
+  <button type="submit" [disabled]="isSubmitting">
+    {{ isSubmitting ? 'Saving...' : submitButtonText }}
   </button>
 </form>

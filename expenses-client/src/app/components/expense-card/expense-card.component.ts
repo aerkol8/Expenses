@@ -8,6 +8,7 @@ import { ExpenseCategory } from '../../models/expense-item';
   selector: 'app-expense-card',
   imports: [CurrencyPipe, DatePipe],
   templateUrl: './expense-card.component.html',
+  styleUrl: './expense-card.component.css',
 })
 export class ExpenseCardComponent {
   @Input({ required: true }) expense!: ExpenseForm;

@@ -1,7 +1,4 @@
-<form
-  [formGroup]="filterForm"
-  (ngSubmit)="applyFilters()"
->
+<form [formGroup]="filterForm" (ngSubmit)="applyFilters()">
   <fieldset>
     <legend>Filter Expenses</legend>
 
@@ -18,10 +15,7 @@
 
     <div>
       <label for="expense-category">Category</label>
-      <select
-        id="expense-category"
-        formControlName="category"
-      >
+      <select id="expense-category" formControlName="category">
         <option [ngValue]="null">All categories</option>
 
         @for (category of categories; track category.value) {
@@ -31,67 +25,40 @@
         }
       </select>
     </div>
-        @if (showStatusFilter) {
-            <div>
-                <label for="expense-status">Status</label>
+    @if (showStatusFilter) {
+      <div>
+        <label for="expense-status">Status</label>
 
-                <select
-                id="expense-status"
-                formControlName="status"
-                >
-                <option [ngValue]="null">All statuses</option>
+        <select id="expense-status" formControlName="status">
+          <option [ngValue]="null">All statuses</option>
 
-                @for (status of statuses; track status.value) {
-                    <option [ngValue]="status.value">
-                    {{ status.label }}
-                    </option>
-                }
-                </select>
-            </div>
-        }
-
-    <div>
-      <label for="expense-date-from">
-        Expense date from
-      </label>
-
-      <input
-        id="expense-date-from"
-        type="date"
-        formControlName="expenseDateFrom"
-      />
-    </div>
-
-    <div>
-      <label for="expense-date-to">
-        Expense date to
-      </label>
-
-      <input
-        id="expense-date-to"
-        type="date"
-        formControlName="expenseDateTo"
-      />
-    </div>
-
-    @if (
-      filterForm.touched &&
-      filterForm.hasError('invalidDateRange')
-    ) {
-      <small role="alert">
-        Expense date from cannot be later than expense date to.
-      </small>
+          @for (status of statuses; track status.value) {
+            <option [ngValue]="status.value">
+              {{ status.label }}
+            </option>
+          }
+        </select>
+      </div>
     }
 
-    <button type="submit">
-      Apply Filters
-    </button>
+    <div>
+      <label for="expense-date-from"> Expense date from </label>
 
-    <button
-      type="button"
-      (click)="clearFilters()"
-    >
-      Clear Filters
-    </button>
+      <input id="expense-date-from" type="date" formControlName="expenseDateFrom" />
+    </div>
+
+    <div>
+      <label for="expense-date-to"> Expense date to </label>
+
+      <input id="expense-date-to" type="date" formControlName="expenseDateTo" />
+    </div>
+
+    @if (filterForm.touched && filterForm.hasError('invalidDateRange')) {
+      <small role="alert"> Expense date from cannot be later than expense date to. </small>
+    }
+
+    <button type="submit">Apply Filters</button>
+
+    <button type="button" (click)="clearFilters()">Clear Filters</button>
   </fieldset>
 </form>
